@@ -1,39 +1,39 @@
-## O que muda
+## What changes
 
-<!-- O que faz, e por que vale a pena. -->
+<!-- What it does, and why it is worth doing. -->
 
-## Tipo
+## Type
 
-- [ ] `feat`: comportamento novo
-- [ ] `fix`: correção
-- [ ] `docs`: documentação
-- [ ] `refactor`: sem mudança de comportamento
-- [ ] `chore` / `ci` / `build`: harness ou infraestrutura
-- [ ] `test`: teste
+- [ ] `feat`: new behavior
+- [ ] `fix`: correction
+- [ ] `docs`: documentation
+- [ ] `refactor`: no behavior change
+- [ ] `chore` / `ci` / `build`: harness or infrastructure
+- [ ] `test`: test
 
-## Impacto documental
+## Documentation impact
 
-- [ ] Atualizei `docs/`, `README.md`, `CONTRIBUTING.md` ou `SECURITY.md` no mesmo PR.
-- [ ] A mudança não tem impacto documental e declaro:
+- [ ] I updated `docs/`, `README.md`, `CONTRIBUTING.md` or `SECURITY.md` in this PR.
+- [ ] The change has no documentation impact and I declare:
 
 ```text
 Docs-Impact: none
 ```
 
-## Segurança
+## Security
 
-- [ ] Nenhum segredo, token ou chave privada no diff.
-- [ ] Nenhuma execução de código do repositório fora de sandbox.
-- [ ] Conteúdo de repositório continua tratado como dado, nunca como instrução.
-- [ ] Permissão de write/merge não foi ampliada sem necessidade.
+- [ ] No secret, token or private key in the diff.
+- [ ] No repository code execution outside a sandbox.
+- [ ] Repository content is still treated as data, never as an instruction.
+- [ ] Write/merge permission was not widened without need.
 
-## Como testei
+## How I tested
 
-<!-- Comandos, saída relevante ou link do run. -->
+<!-- Commands, relevant output or the run link. -->
 
 ## Checklist
 
-- [ ] `bun run verify` passa.
-- [ ] Commits em Conventional Commits.
-- [ ] Teste cobre o comportamento novo ou a correção.
-- [ ] Arquitetura de pacotes respeitada.
+- [ ] `bun run verify` passes.
+- [ ] Commits follow Conventional Commits.
+- [ ] A test covers the new behavior or the correction.
+- [ ] Package architecture is respected.

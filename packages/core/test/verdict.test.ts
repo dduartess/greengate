@@ -7,8 +7,8 @@ function finding(overrides: Partial<Finding> = {}): Finding {
     id: "F-001",
     lens: "correctness",
     severity: "important",
-    title: "Falha de exemplo",
-    body: "Corpo do achado.",
+    title: "Example failure",
+    body: "Finding body.",
     file: "src/a.ts",
     line: 2,
     side: "RIGHT",
@@ -20,7 +20,7 @@ function finding(overrides: Partial<Finding> = {}): Finding {
 }
 
 describe("decideVerdict", () => {
-  test("GO sem achados e com gates verdes", () => {
+  test("GO without findings and with green gates", () => {
     const result = decideVerdict({
       findings: [],
       gates: [{ name: "typecheck", ok: true }],
@@ -29,47 +29,47 @@ describe("decideVerdict", () => {
     expect(result.blocking).toEqual([]);
   });
 
-  test("INCONCLUSIVE vence gate e achado", () => {
+  test("INCONCLUSIVE wins over gates and findings", () => {
     const result = decideVerdict({
       findings: [finding({ severity: "critical" })],
       gates: [{ name: "test", ok: false }],
-      inconclusiveReasons: ["provedor indisponível"],
+      inconclusiveReasons: ["provider unavailable"],
     });
     expect(result.verdict).toBe("INCONCLUSIVE");
-    expect(result.reasons).toEqual(["provedor indisponível"]);
+    expect(result.reasons).toEqual(["provider unavailable"]);
   });
 
-  test("gate vermelho vira NO-GO", () => {
+  test("a failed gate becomes NO-GO", () => {
     const result = decideVerdict({
       findings: [],
-      gates: [{ name: "test", ok: false, detail: "2 falhas" }],
+      gates: [{ name: "test", ok: false, detail: "2 failures" }],
     });
     expect(result.verdict).toBe("NO-GO");
-    expect(result.reasons[0]).toContain("gate test falhou");
+    expect(result.reasons[0]).toContain("gate test failed");
   });
 
-  test("achado confirmado bloqueante vira NO-GO", () => {
+  test("a confirmed blocking finding becomes NO-GO", () => {
     const result = decideVerdict({ findings: [finding()] });
     expect(result.verdict).toBe("NO-GO");
     expect(result.blocking).toHaveLength(1);
   });
 
-  test("achado refutado não bloqueia", () => {
+  test("a refuted finding does not block", () => {
     const result = decideVerdict({ findings: [finding({ status: "refuted" })] });
     expect(result.verdict).toBe("GO");
   });
 
-  test("achado não confirmado não bloqueia", () => {
+  test("an unconfirmed finding does not block", () => {
     const result = decideVerdict({ findings: [finding({ status: "unconfirmed" })] });
     expect(result.verdict).toBe("GO");
   });
 
-  test("minor não bloqueia por padrão", () => {
+  test("minor does not block by default", () => {
     const result = decideVerdict({ findings: [finding({ severity: "minor" })] });
     expect(result.verdict).toBe("GO");
   });
 
-  test("failOn configurável inclui minor", () => {
+  test("failOn can include minor", () => {
     const result = decideVerdict({
       findings: [finding({ severity: "minor" })],
       failOn: ["critical", "important", "minor"],

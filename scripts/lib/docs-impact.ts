@@ -36,10 +36,10 @@ export function isDocFile(path: string): boolean {
 }
 
 /**
- * Exige documentação atualizada quando há mudança de código.
+ * Requires updated documentation whenever code changes.
  *
- * A dispensa existe para mudanças sem impacto documental e precisa ser declarada com
- * `Docs-Impact: none` na mensagem do commit ou no corpo da PR, nunca por omissão.
+ * The waiver exists for changes with no documentation impact and must be declared with
+ * `Docs-Impact: none` in the commit message or PR body, never by omission.
  */
 export function evaluateDocs(
   files: readonly string[],
@@ -55,7 +55,7 @@ export function evaluateDocs(
       codeFiles,
       docFiles,
       waived: false,
-      reason: "sem mudança de código",
+      reason: "no code change",
     };
   }
 
@@ -65,7 +65,7 @@ export function evaluateDocs(
       codeFiles,
       docFiles,
       waived: false,
-      reason: "documentação atualizada",
+      reason: "documentation updated",
     };
   }
 
@@ -75,7 +75,7 @@ export function evaluateDocs(
       codeFiles,
       docFiles,
       waived: true,
-      reason: "dispensa declarada com Docs-Impact: none",
+      reason: "waiver declared with Docs-Impact: none",
     };
   }
 
@@ -84,6 +84,6 @@ export function evaluateDocs(
     codeFiles,
     docFiles,
     waived: false,
-    reason: "mudança de código sem documentação",
+    reason: "code change without documentation",
   };
 }

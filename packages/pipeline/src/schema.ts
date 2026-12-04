@@ -71,7 +71,7 @@ export const PipelineSchema = z
       .optional(),
     bots: z
       .record(z.string(), BotSchema)
-      .refine((bots) => Object.keys(bots).length > 0, { message: "pelo menos um bot" }),
+      .refine((bots) => Object.keys(bots).length > 0, { message: "at least one bot" }),
     pipeline: z.array(PhaseSchema).min(1),
     gates: z.record(z.string(), z.string()).optional(),
     policy: PolicySchema.optional(),
@@ -87,7 +87,7 @@ export class PipelineConfigError extends Error {
   readonly issues: readonly string[];
 
   constructor(issues: readonly string[]) {
-    super(`Pipeline inválido:\n- ${issues.join("\n- ")}`);
+    super(`Invalid pipeline:\n- ${issues.join("\n- ")}`);
     this.name = "PipelineConfigError";
     this.issues = issues;
   }
@@ -99,21 +99,21 @@ function validateReferences(pipeline: Pipeline): string[] {
   const phases = new Set<string>();
 
   for (const phase of pipeline.pipeline) {
-    if (phases.has(phase.id)) issues.push(`fase duplicada: ${phase.id}`);
+    if (phases.has(phase.id)) issues.push(`duplicate phase: ${phase.id}`);
     phases.add(phase.id);
 
     if (phase.type === "panel") {
       for (const bot of phase.bots) {
-        if (!bots.has(bot)) issues.push(`fase ${phase.id}: bot ${bot} não existe`);
+        if (!bots.has(bot)) issues.push(`phase ${phase.id}: bot ${bot} does not exist`);
       }
     } else if (!bots.has(phase.bot)) {
-      issues.push(`fase ${phase.id}: bot ${phase.bot} não existe`);
+      issues.push(`phase ${phase.id}: bot ${phase.bot} does not exist`);
     }
   }
 
   for (const phase of pipeline.pipeline) {
     if (phase.next && !phases.has(phase.next)) {
-      issues.push(`fase ${phase.id}: próxima fase ${phase.next} não existe`);
+      issues.push(`phase ${phase.id}: next phase ${phase.next} does not exist`);
     }
   }
 
@@ -126,13 +126,13 @@ export function parsePipeline(source: string): Pipeline {
     raw = parseYaml(source);
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    throw new PipelineConfigError([`YAML inválido: ${message}`]);
+    throw new PipelineConfigError([`invalid YAML: ${message}`]);
   }
 
   const parsed = PipelineSchema.safeParse(raw);
   if (!parsed.success) {
     const issues = parsed.error.issues.map(
-      (issue) => `${issue.path.join(".") || "raiz"}: ${issue.message}`,
+      (issue) => `${issue.path.join(".") || "root"}: ${issue.message}`,
     );
     throw new PipelineConfigError(issues);
   }

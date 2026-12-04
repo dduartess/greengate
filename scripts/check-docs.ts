@@ -18,7 +18,7 @@ function git(args: string[]): string {
     stderr: "pipe",
   });
   if (result.exitCode !== 0) {
-    throw new Error(result.stderr.toString().trim() || `git ${args.join(" ")} falhou`);
+    throw new Error(result.stderr.toString().trim() || `git ${args.join(" ")} failed`);
   }
   return result.stdout.toString();
 }
@@ -56,7 +56,7 @@ if (!values.staged) {
     stderr: "pipe",
   });
   if (check.exitCode !== 0) {
-    console.log(`docs: base ${base} não existe; checagem pulada`);
+    console.log(`docs: base ${base} does not exist; check skipped`);
     process.exit(0);
   }
 }
@@ -72,11 +72,11 @@ try {
 const result = evaluateDocs(files, messages());
 
 if (!result.ok) {
-  console.error("docs: mudança de código sem documentação.");
-  console.error("Arquivos de código:");
+  console.error("docs: code change without documentation.");
+  console.error("Code files:");
   for (const file of result.codeFiles) console.error(`  ${file}`);
-  console.error("Atualize docs/, README, CONTRIBUTING ou SECURITY no mesmo commit/PR.");
-  console.error("Para mudança sem impacto documental, declare `Docs-Impact: none` na mensagem/PR.");
+  console.error("Update docs/, README, CONTRIBUTING or SECURITY in the same commit/PR.");
+  console.error("For a change with no documentation impact, declare `Docs-Impact: none`.");
   process.exit(1);
 }
 

@@ -32,7 +32,7 @@ export interface Finding {
   refutation?: string;
 }
 
-/** Achados confirmados na lista de severidades bloqueantes impedem o veredito GO. */
+/** Confirmed findings in the blocking severities prevent a GO verdict. */
 export function isBlocking(
   finding: Finding,
   failOn: readonly Severity[] = ["critical", "important"],
@@ -40,7 +40,7 @@ export function isBlocking(
   return finding.status === "confirmed" && failOn.includes(finding.severity);
 }
 
-/** Chave estável para deduplicar achados equivalentes entre lentes. */
+/** Stable key to deduplicate equivalent findings across lenses. */
 export function dedupeKey(finding: Finding): string {
   const title = finding.title.trim().toLowerCase().replace(/\s+/g, " ");
   return `${finding.file}:${finding.line}:${title}`;

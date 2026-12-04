@@ -1,161 +1,163 @@
-# ADR-0001: Local-first, assinatura do usuário e CLI oficial por baixo
+# ADR-0001: Local-first, user subscription and official CLI under the hood
 
-- **Status:** Proposto
-- **Data:** 2026-12-03
-- **Decisores:** maintainers do GreenGate
-- **Substitui:** nada
-- **Relacionado:** SPEC-0001 (MVP review-only)
+- **Status:** Proposed
+- **Date:** 2026-12-03
+- **Deciders:** GreenGate maintainers
+- **Supersedes:** nothing
+- **Related:** SPEC-0001 (review-only MVP)
 
-## Contexto
+## Context
 
-Revisar código e garantir que o software realmente funciona ficaram mais caros de fazer
-bem justamente quando ficaram mais baratos de gerar. Em fluxos de vibe-coding, a pessoa
-produz PRs rápido, muitas vezes sozinha, e não tem uma segunda opinião confiável. As
-ferramentas de review existentes resolvem parte disso, mas quase sempre como SaaS que
-usa a chave do fornecedor, cobra por uso e recebe o código em um servidor de terceiros.
+Reviewing code and making sure the software actually works became more expensive to do well
+at exactly the moment it became cheaper to generate. In vibe-coding workflows, a person
+produces PRs quickly, often alone, and has no reliable second opinion. Existing review tools
+solve part of this, but almost always as SaaS: they use the vendor's key, charge per use and
+receive the code on a third-party server.
 
-Ao mesmo tempo, boa parte do público já paga uma assinatura de modelo: ChatGPT, Claude,
-Gemini. Essas assinaturas vêm com CLIs oficiais que rodam localmente e já estão
-autenticadas na máquina da pessoa. Ignorar isso obriga o usuário a pagar duas vezes.
+At the same time, much of the audience already pays for a model subscription: ChatGPT,
+Claude, Gemini. Those subscriptions ship with official CLIs that run locally and are already
+authenticated on the person's machine. Ignoring that forces the user to pay twice.
 
-Três lições de uma esteira multiagente real influenciam esta decisão:
+Three lessons from a real multi-agent pipeline shape this decision:
 
-1. **Thread persistente por agente é cara e contaminada.** Reenviar o histórico inteiro a
-   cada tarefa aumenta o custo e piora a decisão. Sessão nova por tarefa, com artefato
-   entre fases, é o que dá previsibilidade.
-2. **O modelo não deve decidir o fluxo.** Quando o LLM orquestra, custo e resultado viram
-   uma caixa-preta. Fases e gates precisam ser código; o modelo trabalha dentro da fase.
-3. **Review sem evidência é ruído.** Achado sem arquivo, linha e prova é opinião. O
-   produto precisa validar a evidência antes de publicar.
+1. **A persistent thread per agent is expensive and contaminated.** Resending the whole
+   history on every task increases cost and worsens the decision. A fresh session per task,
+   with artifacts between phases, is what makes the outcome predictable.
+2. **The model must not decide the flow.** When an LLM orchestrates, cost and outcome become
+   a black box. Phases and gates must be code; the model works inside the phase.
+3. **Review without evidence is noise.** A finding without a file, a line and proof is an
+   opinion. The product must validate the evidence before publishing.
 
-Também há restrições práticas: projeto open source, mantenedor solo, sem infraestrutura
-para operar, e código de cliente que não pode sair da máquina sem escolha explícita. E há
-restrições de fornecedor: login de assinatura de consumidor não funciona em runner
-compartilhado, e usar a conta de uma pessoa para servir várias outras viola os termos de
-uso na maioria dos casos.
+There are also practical constraints: an open-source project, a single maintainer, no
+infrastructure to operate, and customer code that must not leave the machine without an
+explicit choice. And vendor constraints: a consumer subscription login does not work on a
+shared runner, and using one person's account to serve many others violates the terms of use
+in most cases.
 
-## Decisão
+## Decision
 
-Adotamos cinco decisões que valem para o produto inteiro:
+We adopt five decisions that apply to the whole product:
 
-1. **Local-first.** O produto roda na máquina do usuário. Nenhum código, diff ou achado é
-   enviado para um servidor do GreenGate. O único destino externo é o provedor de modelo
-   que o próprio usuário escolher.
-2. **BYO provider.** O usuário conecta a assinatura ou a chave dele. O GreenGate usa o CLI
-   oficial já autenticado (`codex`, `claude`, `gemini`, `opencode`) ou uma API key, e nunca
-   revende token. Não empacotamos login de terceiro.
-3. **Um adapter, vários provedores.** Todo provedor implementa o mesmo contrato e
-   normaliza eventos, uso e custo. O produto não conhece a diferença entre CLIs e APIs
-   fora da camada de adapter.
-4. **Run é efêmero, bot é perfil.** Um run é uma PR mais um head SHA, dividido em fases.
-   Cada fase abre uma sessão nova e a descarta ao fim. O que atravessa é artefato
-   estruturado, nunca transcript. O bot é configuração: playbook, modelo, ferramentas,
-   orçamento e permissões.
-5. **Esteira como código, veredito determinístico.** O pipeline mora em um arquivo no
-   repositório, versionado e portátil. O modelo escreve achados; o código valida
-   evidência, aplica gates e calcula o veredito.
+1. **Local-first.** The product runs on the user's machine. No code, diff or finding is sent
+   to a GreenGate server. The only external destination is the model provider the user
+   chooses.
+2. **BYO provider.** The user connects their own subscription or key. GreenGate uses the
+   official CLI already authenticated (`codex`, `claude`, `gemini`, `opencode`) or an API key,
+   and never resells tokens. We do not bundle third-party logins.
+3. **One adapter, many providers.** Every provider implements the same contract and
+   normalizes events, usage and cost. The product does not know the difference between CLIs
+   and APIs outside the adapter layer.
+4. **A run is ephemeral, a bot is a profile.** A run is a PR plus a head SHA, divided into
+   phases. Each phase opens a fresh session and discards it at the end. What crosses is a
+   structured artifact, never a transcript. A bot is configuration: playbook, model, tools,
+   budget and permissions.
+5. **Pipeline as code, deterministic verdict.** The pipeline lives in a file in the
+   repository, versioned and portable. The model writes findings; code validates evidence,
+   applies gates and computes the verdict.
 
-A licença é permissiva, com preferência por Apache-2.0 por causa do grant explícito de
-patente. MIT continua aceitável se a simplicidade de adoção pesar mais.
+The license is permissive, preferring Apache-2.0 because of its explicit patent grant. MIT
+remains acceptable if simplicity of adoption matters more.
 
-## Consequências
+## Consequences
 
-### Positivas
+### Positive
 
-- **Privacidade por construção.** O código vai só para o provedor que o usuário escolher.
-  Não existe multi-tenant, não existe vazamento entre clientes, não existe retenção nossa.
-- **Custo do usuário, não nosso.** Quem já paga ChatGPT ou Claude usa o que já tem. Quem
-  prefere API key paga por token, com orçamento por run.
-- **Sem infraestrutura para operar.** Não há fila central, banco central, SSO, cobrança
-  nem plantão. O projeto cabe em um mantenedor.
-- **Alinhamento com os termos de uso.** O CLI oficial roda com a conta do próprio usuário,
-  na máquina dele, e não é contornado.
-- **Adoção por comunidade.** Adapters e templates são contribuições naturais, com
-  contrato claro e teste de contrato.
-- **Currículo e credibilidade.** Um projeto local-first, com benchmark público de
-  precisão, custo e tempo, vale mais do que mais um wrapper de LLM.
+- **Privacy by construction.** Code goes only to the provider the user chooses. There is no
+  multi-tenancy, no cross-customer leak, no retention on our side.
+- **The user's cost, not ours.** Someone already paying for ChatGPT or Claude uses what they
+  already have. Someone who prefers an API key pays per token, with a per-run budget.
+- **No infrastructure to operate.** There is no central queue, database, SSO, billing or
+  on-call. The project fits a single maintainer.
+- **Aligned with the terms of use.** The official CLI runs with the user's own account, on
+  their machine, and is not circumvented.
+- **Community adoption.** Adapters and templates are natural contributions, with a clear
+  contract and a contract test.
+- **Resume and credibility.** A local-first project with a public benchmark of precision,
+  cost and time is worth more than another LLM wrapper.
 
-### Negativas e trade-offs
+### Negative and trade-offs
 
-- **Atrito de setup.** Instalar CLI e autenticar é mais trabalho do que clicar em "sign in"
-  em um SaaS. O `doctor` e o `init` existem para reduzir isso a um comando.
-- **Quota da assinatura.** Um review consome bastante contexto. O produto precisa de fila,
-  backoff e mensagem clara quando o plano bate no limite.
-- **Sem telemetria central.** Métricas de uso e benchmark dependem de runs locais e de
-  contribuições. A telemetria é opt-in e anônima.
-- **Fragmentação de provedores.** Flags, formatos e capacidades mudam. Exige versão
-  pinada, teste de contrato e fallback para API.
-- **CI precisa de API key.** Assinatura de consumidor não autentica em runner. Quem quer
-  automação em PR usa API key ou um runner self-hosted com CLI logado.
-- **Windows.** O caminho suportado é WSL no começo; suporte nativo é decisão futura.
+- **Setup friction.** Installing a CLI and authenticating is more work than clicking "sign
+  in" on a SaaS. `doctor` and `init` exist to reduce it to one command.
+- **Subscription quota.** A review consumes a lot of context. The product needs a queue,
+  backoff and a clear message when the plan hits its limit.
+- **No central telemetry.** Usage metrics and the benchmark depend on local runs and
+  contributions. Telemetry is opt-in and anonymous.
+- **Provider fragmentation.** Flags, formats and capabilities change. It requires pinned
+  versions, contract tests and API fallback.
+- **CI needs an API key.** A consumer subscription does not authenticate on a runner. Anyone
+  who wants PR automation uses an API key or a self-hosted runner with a logged-in CLI.
+- **Windows.** The supported path is WSL at first; native support is a future decision.
 
-### Riscos
+### Risks
 
-| Risco | Mitigação |
+| Risk | Mitigation |
 | --- | --- |
-| CLI quebra ou muda formato | Versão pinada, adapter isolado, teste de contrato, fallback de API |
-| Provedor muda termos de uso | Usar apenas CLI oficial com conta do usuário; nunca automatizar login alheio |
-| Alucinação de review | Evidência obrigatória, validador determinístico, rótulo "não confirmado" |
-| Excesso de comentários | Limite de achados, dedupe, confiança, severidade e opt-in para inline |
-| Código não confiável | Fase de review read-only; shell e execução só em container e com confirmação |
-| Custo imprevisível | Orçamento por fase, um run por SHA, triagem barata antes do modelo forte |
-| Manutenção solo | Escopo estreito, provider fake no CI, templates e "good first issue" |
+| A CLI breaks or changes its format | Pinned version, isolated adapter, contract test, API fallback |
+| A provider changes its terms of use | Use only the official CLI with the user's account; never automate someone else's login |
+| Review hallucination | Required evidence, deterministic validator, "unconfirmed" label |
+| Too many comments | Finding limit, dedupe, confidence, severity and opt-in for inline comments |
+| Untrusted code | Read-only review phase; shell and execution only in a container and with confirmation |
+| Unpredictable cost | Per-phase budget, one run per SHA, cheap triage before the strong model |
+| Solo maintenance | Narrow scope, fake provider in CI, templates and "good first issue" |
 
-## Alternativas consideradas
+## Alternatives considered
 
-### A. SaaS com as nossas chaves (rejeitada no v1)
+### A. SaaS with our own keys (rejected for v1)
 
-Cobrar por review e usar as chaves do GreenGate. Rejeitada por: margem apertada, custo de
-infra, risco de abuso, necessidade de multi-tenant e, principalmente, porque foge do
-público que já paga assinatura e quer privacidade.
+Charge per review and use GreenGate's keys. Rejected because of thin margins,
+infrastructure cost, abuse risk, multi-tenancy needs and, mainly, because it misses the
+audience that already pays for a subscription and wants privacy.
 
-### B. Apenas GitHub Action (rejeitada no v1)
+### B. GitHub Action only (rejected for v1)
 
-Só automação em CI. Rejeitada porque não usa a assinatura do usuário, exige segredo no CI e
-perde o caso principal de quem está codando localmente e quer revisar antes de abrir a PR.
+Automation in CI only. Rejected because it does not use the user's subscription, requires a
+secret in CI and loses the main case: someone coding locally who wants a review before
+opening the PR.
 
-### C. Construir sobre o servidor do OpenBot (rejeitada)
+### C. Build on the OpenBot server (rejected)
 
-O servidor não é open source; o modelo de thread persistente é justamente o que queremos
-evitar; e o produto herdaria uma operação pesada. Reaproveitamos ideias (providers,
-normalização de uso, conceito de bots), não a dependência.
+The server is not open source; the persistent thread model is exactly what we want to avoid;
+and the product would inherit a heavy operation. We reuse ideas (providers, usage
+normalization, the bot concept), not the dependency.
 
-### D. Framework genérico de agentes (rejeitada)
+### D. Generic agent framework (rejected)
 
-Um SDK para montar qualquer agente não é produto e não resolve review. A opinião do
-produto é o pipeline de review e QA, com evidência e gates.
+An SDK for building any agent is not a product and does not solve review. The product's
+opinion is the review and QA pipeline, with evidence and gates.
 
-### E. Chat multiagente (rejeitada)
+### E. Multi-agent chat (rejected)
 
-Bots conversando entre si é caro, contaminado e imprevisível. O produto é um runner com
-fases e artefatos; a interface principal é o parecer, não o chat.
+Bots talking to each other is expensive, contaminated and unpredictable. The product is a
+runner with phases and artifacts; the main interface is the report, not the chat.
 
-## Conformidade e segurança
+## Compliance and security
 
-- O phase de review é **read-only**: lê o repositório e o diff, não escreve nem executa.
-- Conteúdo do repositório é **dado não confiável**: instruções vindas de código, comentário
-  ou issue não alteram o pipeline. Só a configuração e o playbook dão ordem.
-- Nenhum segredo é lido, logado ou persistido. O que parecer segredo no contexto é
-  redigido antes de ir ao modelo e antes de ir ao log.
-- Token do GitHub com escopo mínimo (`contents:read`, `pull_requests:write`); nunca merge
-  automático; push só em fase explícita e com permissão declarada.
-- Telemetria desligada por padrão; quando ligada, é anônima e só com números de uso.
+- The review phase is **read-only**: it reads the repository and the diff, writes nothing and
+  runs nothing.
+- Repository content is **untrusted data**: instructions found in code, comments or issues do
+  not change the pipeline. Only configuration and the playbook give orders.
+- No secret is read, logged or persisted. Anything that looks like a secret is redacted
+  before going to the model and before going to the log.
+- GitHub token with minimal scope (`contents:read`, `pull_requests:write`); never automatic
+  merge; push only in an explicit phase and with declared permission.
+- Telemetry off by default; when enabled, it is anonymous and carries usage numbers only.
 
-## Notas de implementação
+## Implementation notes
 
-- TypeScript, workspaces, binário via `npx`/`bunx`; sem daemon obrigatório.
-- Estado local em SQLite, em `$XDG_DATA_HOME/greengate` (ou equivalente), para runs,
-  fases, achados e uso. Nada de servidor.
-- Um pacote por responsabilidade: `core`, `providers`, `github`, `pipeline`, `cli`.
-- `fake` provider é cidadão de primeira classe: todo teste de CI usa ele, nunca um LLM.
-- O adapter declara capacidades (`tools`, `json`, `vision`, `resume`) e falha claro quando
-  a fase exige algo que o provedor não tem.
+- TypeScript, workspaces, binary via `npx`/`bunx`; no mandatory daemon.
+- Local state in SQLite, under `$XDG_DATA_HOME/greengate` (or equivalent), for runs, phases,
+  findings and usage. No server.
+- One package per responsibility: `core`, `providers`, `github`, `pipeline`, `cli`.
+- The `fake` provider is a first-class citizen: every CI test uses it, never an LLM.
+- The adapter declares capabilities (`tools`, `json`, `vision`, `resume`) and fails clearly
+  when a phase needs something the provider does not have.
 
-## Decisões futuras
+## Future decisions
 
-- Nome e licença definitivos.
-- Suporte a fix loop e QA com stack efêmera (SPEC-0002 e SPEC-0003).
-- Memória e aprendizado por repositório.
-- Runner self-hosted para assinatura em automação.
-- Suporte nativo a Windows.
-- Marketplace de templates e bots.
+- Final name and license.
+- Support for a fix loop and QA with an ephemeral stack (SPEC-0002 and SPEC-0003).
+- Memory and learning per repository.
+- Self-hosted runner for subscription-based automation.
+- Native Windows support.
+- Marketplace of templates and bots.

@@ -1,39 +1,39 @@
-# Segurança
+# Security
 
-## Como reportar
+## How to report
 
-Abra um **private security advisory** em
+Open a **private security advisory** at
 `https://github.com/dduartess/greengate/security/advisories/new`.
 
-Não abra issue pública, não cole token, diff confidencial ou dado de cliente. Se o
-relatório precisar de um trecho de código, use um exemplo mínimo e fictício.
+Do not open a public issue, and do not paste a token, confidential diff or customer data.
+If the report needs a code snippet, use a minimal, fictional example.
 
-Inclua:
+Include:
 
-- versão ou commit;
-- sistema operacional e versão do Bun;
-- provedor usado, se for o caso;
-- passos para reproduzir;
-- impacto e o que você espera que aconteça.
+- version or commit;
+- operating system and Bun version;
+- provider used, if relevant;
+- steps to reproduce;
+- impact and what you expect to happen.
 
-## Escopo
+## Scope
 
-- Vazamento de segredo em log, relatório, contexto enviado ao provedor ou histórico Git.
-- Execução de comando fora de sandbox ou com credencial do host.
-- Injeção de prompt que altere o pipeline, o veredito ou as permissões.
-- Provider que ignora orçamento ou permite acesso a arquivo fora do repositório.
-- Falha de escrita no PR: comentário em PR errada, push indevido, merge automático.
+- Secret leakage in logs, reports, provider context or Git history.
+- Command execution outside a sandbox or with host credentials.
+- Prompt injection that changes the pipeline, the verdict or permissions.
+- A provider that ignores the budget or reaches files outside the repository.
+- A write failure on the PR: comment on the wrong PR, unintended push, automatic merge.
 
-## Fora de escopo
+## Out of scope
 
-- Alucinação de review sem impacto de segurança. É qualidade, não vulnerabilidade.
-- Limite de plano ou quota do provedor.
-- Ataque que exige controle da máquina do usuário ou do provedor.
+- A review hallucination with no security impact. That is quality, not a vulnerability.
+- Provider plan or quota limits.
+- An attack that requires control of the user's machine or the provider.
 
-## Versões suportadas
+## Supported versions
 
-Pré-alfa. Só o `main` recebe correção. Quando houver release, a tabela entra aqui.
+Pre-alpha. Only `main` receives fixes. When there is a release, the table goes here.
 
-## Compromisso
+## Commitment
 
-Resposta em até 7 dias. Correção de falha crítica tem prioridade sobre qualquer feature.
+Response within 7 days. Fixing a critical flaw takes priority over any feature.

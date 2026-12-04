@@ -13,7 +13,7 @@ const PATCH = `diff --git a/src/a.ts b/src/a.ts
 `;
 
 describe("indexDiff", () => {
-  test("indexa linhas por lado, incluindo contexto", () => {
+  test("indexes lines per side, including context", () => {
     const index = indexDiff(PATCH);
     const file = index.files.get("src/a.ts");
 
@@ -22,12 +22,12 @@ describe("indexDiff", () => {
     expect([...(file?.right ?? [])]).toEqual([1, 2, 3, 4]);
   });
 
-  test("não inventa arquivo que não está no diff", () => {
+  test("does not invent a file outside the diff", () => {
     const index = indexDiff(PATCH);
     expect(index.files.has("src/b.ts")).toBe(false);
   });
 
-  test("trata arquivo novo", () => {
+  test("handles a new file", () => {
     const patch = `diff --git a/src/new.ts b/src/new.ts
 new file mode 100644
 --- /dev/null
@@ -44,7 +44,7 @@ new file mode 100644
 });
 
 describe("summarizePatch", () => {
-  test("conta arquivos, adições e remoções", () => {
+  test("counts files, additions and deletions", () => {
     const summary = summarizePatch(PATCH);
     expect(summary.files).toBe(1);
     expect(summary.additions).toBe(2);

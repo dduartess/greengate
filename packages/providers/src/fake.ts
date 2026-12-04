@@ -1,8 +1,8 @@
 import type { Provider, ProviderEvent, RunRequest } from "@greengate/core";
 
 /**
- * Provider determinístico, sem rede. É o provedor de todo teste de CI e do
- * `review --dry-run` quando nenhum CLI real está disponível.
+ * Deterministic, network-free provider. It is the provider for every CI test and for
+ * `review --dry-run` when no real CLI is available.
  */
 export const fakeProvider: Provider = {
   id: "fake",

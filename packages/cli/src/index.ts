@@ -6,7 +6,7 @@ import { reviewCommand } from "./commands/review";
 const program = new Command();
 program
   .name("greengate")
-  .description("Code review local-first com a assinatura que você já paga")
+  .description("Local-first code review with the subscription you already pay for")
   .version("0.0.0");
 
 program.addCommand(doctorCommand);

@@ -20,7 +20,7 @@ describe("cli", () => {
     expect(json.estimatedTokens).toBeGreaterThan(0);
   });
 
-  test("review sem --dry-run falha com instrução", () => {
+  test("review without --dry-run fails with instructions", () => {
     const result = Bun.spawnSync(["bun", cli, "review", "--diff", fixture], {
       cwd: root,
       stdout: "pipe",
@@ -31,7 +31,7 @@ describe("cli", () => {
     expect(result.stderr.toString()).toContain("--dry-run");
   });
 
-  test("doctor --json lista provedores", () => {
+  test("doctor --json lists providers", () => {
     const result = Bun.spawnSync(["bun", cli, "doctor", "--json"], {
       cwd: root,
       stdout: "pipe",

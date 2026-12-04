@@ -21,8 +21,8 @@ function finding(overrides: Partial<Finding> = {}): Finding {
     id: "F-001",
     lens: "correctness",
     severity: "important",
-    title: "Falha de exemplo",
-    body: "Corpo do achado.",
+    title: "Example failure",
+    body: "Finding body.",
     file: "src/a.ts",
     line: 3,
     side: "RIGHT",
@@ -34,39 +34,39 @@ function finding(overrides: Partial<Finding> = {}): Finding {
 }
 
 describe("checkEvidence", () => {
-  test("aceita achado em linha do diff", () => {
+  test("accepts a finding on a diff line", () => {
     expect(checkEvidence(finding(), INDEX).ok).toBe(true);
   });
 
-  test("recusa arquivo fora do diff", () => {
+  test("rejects a file outside the diff", () => {
     const result = checkEvidence(finding({ file: "src/b.ts" }), INDEX);
     expect(result.ok).toBe(false);
-    expect(result.reason).toContain("fora do diff");
+    expect(result.reason).toContain("not in diff");
   });
 
-  test("recusa linha fora do diff", () => {
+  test("rejects a line outside the diff", () => {
     const result = checkEvidence(finding({ line: 99 }), INDEX);
     expect(result.ok).toBe(false);
-    expect(result.reason).toContain("não está no diff");
+    expect(result.reason).toContain("not in the diff");
   });
 
-  test("recusa lado errado", () => {
+  test("rejects the wrong side", () => {
     const result = checkEvidence(finding({ line: 4, side: "LEFT" }), INDEX);
     expect(result.ok).toBe(false);
   });
 
-  test("refutado não precisa de localização", () => {
-    const result = checkEvidence(finding({ file: "src/fora.ts", status: "refuted" }), INDEX);
+  test("a refuted finding needs no location", () => {
+    const result = checkEvidence(finding({ file: "src/outside.ts", status: "refuted" }), INDEX);
     expect(result.ok).toBe(true);
   });
 
-  test("recusa evidência vazia", () => {
+  test("rejects empty evidence", () => {
     const result = checkEvidence(finding({ evidence: { kind: "diff", snippet: "   " } }), INDEX);
     expect(result.ok).toBe(false);
-    expect(result.reason).toContain("vazia");
+    expect(result.reason).toContain("empty");
   });
 
-  test("recusa comando incompleto", () => {
+  test("rejects incomplete command evidence", () => {
     const result = checkEvidence(
       finding({
         evidence: { kind: "command", command: { cmd: "bun test", output: "", exitCode: 1 } },
@@ -74,6 +74,6 @@ describe("checkEvidence", () => {
       INDEX,
     );
     expect(result.ok).toBe(false);
-    expect(result.reason).toContain("comando");
+    expect(result.reason).toContain("command");
   });
 });

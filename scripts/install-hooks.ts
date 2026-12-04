@@ -14,7 +14,7 @@ const configured = Bun.spawnSync(["git", "config", "core.hooksPath", ".githooks"
 });
 
 if (configured.exitCode !== 0) {
-  console.error(configured.stderr.toString().trim() || "git config core.hooksPath falhou");
+  console.error(configured.stderr.toString().trim() || "git config core.hooksPath failed");
   process.exit(1);
 }
 
@@ -23,4 +23,4 @@ for (const hook of ["pre-commit", "commit-msg", "pre-push"]) {
   if (existsSync(path)) chmodSync(path, 0o755);
 }
 
-console.log("hooks: .githooks instalado");
+console.log("hooks: .githooks installed");
