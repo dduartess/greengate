@@ -1,0 +1,21 @@
+{
+  "name": "@greengate/cli",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "greengate": "./src/index.ts"
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "build": "bun build ./src/index.ts --target bun --outdir ./dist"
+  },
+  "dependencies": {
+    "@greengate/core": "workspace:*",
+    "@greengate/pipeline": "workspace:*",
+    "@greengate/providers": "workspace:*",
+    "commander": "^14.0.0"
+  }
+}

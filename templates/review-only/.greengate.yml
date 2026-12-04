@@ -1,0 +1,69 @@
+version: 1
+name: review-only
+
+providers:
+  default: claude
+
+bots:
+  correctness:
+    playbook: .greengate/prompts/correctness.md
+    provider: codex
+    model: gpt-6.1-terra
+    budget:
+      maxUsd: 0.4
+      maxMinutes: 6
+  standards:
+    playbook: .greengate/prompts/standards.md
+    provider: claude
+    model: claude-sonnet
+    budget:
+      maxUsd: 0.3
+      maxMinutes: 6
+  spec:
+    playbook: .greengate/prompts/spec.md
+    provider: gemini
+    model: gemini-pro
+    budget:
+      maxUsd: 0.2
+      maxMinutes: 6
+  refuter:
+    playbook: .greengate/prompts/refuter.md
+    provider: opencode
+    model: deepseek-v4.1
+    budget:
+      maxUsd: 0.1
+      maxMinutes: 4
+
+pipeline:
+  - id: review
+    type: panel
+    bots: [correctness, standards, spec]
+    concurrency: 3
+    next: refute
+  - id: refute
+    type: refute
+    bot: refuter
+
+gates:
+  install: bun install --frozen-lockfile
+  typecheck: bun run typecheck
+  lint: bun run lint
+  test: bun test
+
+policy:
+  failOn: [critical, important]
+  maxFindings: 25
+  requireEvidence: true
+
+budget:
+  maxUsd: 1.0
+  maxMinutes: 15
+
+context:
+  maxDiffLines: 2000
+  maxFileLines: 800
+  contextLines: 20
+  ignore:
+    - "**/node_modules/**"
+    - "**/dist/**"
+    - "**/*.lock"

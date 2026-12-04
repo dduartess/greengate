@@ -1,0 +1,17 @@
+{
+  "name": "@greengate/pipeline",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "build": "bun build ./src/index.ts --target bun --outdir ./dist"
+  },
+  "dependencies": {
+    "@greengate/core": "workspace:*",
+    "yaml": "^2.9.0",
+    "zod": "^4.4.3"
+  }
+}

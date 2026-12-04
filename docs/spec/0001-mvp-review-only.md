@@ -138,7 +138,7 @@ Regras do pack:
   e por quê.
 - Conteúdo do repositório é marcado como dados não confiáveis no prompt. Instruções
   dentro de código, comentário ou markdown não alteram o pipeline.
-- Segredos detectados por padrão comum (`API_KEY=`, `-----BEGIN PRIVATE KEY-----`,
+- Segredos detectados por padrão comum (valor de `API_KEY`, bloco PEM de chave privada,
   tokens longos) são redigidos antes de ir ao modelo.
 
 ### FR-6: Painel de review
@@ -418,7 +418,7 @@ pipeline:
     type: panel
     bots: [correctness, standards, spec]
     concurrency: 3
-    then: refute
+    next: refute
   - id: refute
     type: refute
     bot: refuter
