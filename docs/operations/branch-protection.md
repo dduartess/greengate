@@ -17,10 +17,10 @@ The script requires `gh` authenticated with administration permission on the rep
 - `architecture`
 - `gitleaks`
 - `secrets`
+- `audit`
 
-`dependency-review`, `codeql` and `scorecard` run but do not block the merge at first,
-because they depend on GitHub features and result publishing. When they are stable, add
-them to the script's list.
+`codeql` and `scorecard` run but do not block the merge at first, because they depend on
+GitHub features and result publishing. When they are stable, add them to the script's list.
 
 ## Applied configuration
 

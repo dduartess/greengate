@@ -10,7 +10,7 @@ gh api -X PUT "repos/${REPO}/branches/${BRANCH}/protection" \
 {
   "required_status_checks": {
     "strict": true,
-    "contexts": ["quality", "docs", "commits", "architecture", "gitleaks", "secrets"]
+    "contexts": ["quality", "docs", "commits", "architecture", "gitleaks", "secrets", "audit"]
   },
   "enforce_admins": false,
   "required_pull_request_reviews": {

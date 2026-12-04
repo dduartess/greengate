@@ -59,7 +59,7 @@ The harness already protects the base:
 - CLI with `doctor` and `review --dry-run`;
 - gates for architecture, documentation, secrets, lint, format, types, tests and build;
 - `pre-commit`, `commit-msg` and `pre-push` hooks;
-- CI with CodeQL, gitleaks, dependency review and scorecard.
+- CI with CodeQL, gitleaks, `bun audit` and scorecard.
 
 ```sh
 bun install              # installs and configures the hooks

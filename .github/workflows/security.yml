@@ -48,18 +48,18 @@ jobs:
       - name: Scan
         run: bun scripts/check-secrets.ts --all
 
-  dependency-review:
-    name: dependency-review
-    if: github.event_name == 'pull_request' && github.actor != 'dependabot[bot]'
+  audit:
+    name: audit
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    permissions:
-      contents: read
-      pull-requests: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
-          fail-on-severity: high
+          bun-version: 1.4.3
+      - name: Install
+        run: bun install --frozen-lockfile
+      - name: Audit
+        run: bun audit
