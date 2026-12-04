@@ -56,6 +56,7 @@ jobs:
         run: bun scripts/check-docs.ts --base "origin/${{ github.base_ref || 'main' }}" --head HEAD
         env:
           PR_BODY: ${{ github.event.pull_request.body }}
+          GREEN_GATE_DOCS_IMPACT: ${{ github.actor == 'dependabot[bot]' && 'none' || '' }}
 
   commits:
     name: commits

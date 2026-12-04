@@ -89,3 +89,9 @@ apenas em emergência e diga por quê no PR.
 
 O script `scripts/setup-branch-protection.sh` aplica os checks obrigatórios em `main`.
 Detalhes em [branch-protection.md](../operations/branch-protection.md).
+
+## Dependabot
+
+Atualizações de dependência são agrupadas por minor/patch e major é ignorado. Um PR do
+Dependabot não precisa de documentação própria: o CI trata o ator `dependabot[bot]` como
+`Docs-Impact: none`. Qualquer outro PR continua obrigado a documentar.
