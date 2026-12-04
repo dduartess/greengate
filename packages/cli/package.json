@@ -16,6 +16,6 @@
     "@greengate/core": "workspace:*",
     "@greengate/pipeline": "workspace:*",
     "@greengate/providers": "workspace:*",
-    "commander": "^14.0.0"
+    "commander": "^15.1.0"
   }
 }
