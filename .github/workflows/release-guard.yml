@@ -1,0 +1,40 @@
+name: release-guard
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-guard-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  release-source:
+    name: release-source
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check source branch and release title
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          if [ "$HEAD_REF" != "develop" ]; then
+            echo "::error::PRs to main must come from develop, not $HEAD_REF."
+            exit 1
+          fi
+
+          case "$PR_TITLE" in
+            release:*|chore\(release\):*)
+              ;;
+            *)
+              echo "::error::The PR title must start with 'release:' or 'chore(release):'."
+              exit 1
+              ;;
+          esac
+
+          echo "Release PR from develop is valid."

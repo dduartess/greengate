@@ -16,13 +16,32 @@ bun run verify
 
 `bun install` configures the hooks in `.githooks`.
 
+## Branches
+
+- **`develop`** is the integration branch. Every change lands here through a PR.
+- **`main`** is release-only. A PR to `main` must come from `develop` and be titled
+  `chore(release): vX.Y.Z` or `release: vX.Y.Z`. The `release-source` check enforces both
+  rules.
+
+Direct pushes to either branch are refused, including for the owner. See
+[docs/operations/branch-protection.md](docs/operations/branch-protection.md).
+
 ## Workflow
 
-1. Create a branch: `feat/...`, `fix/...`, `docs/...` or `chore/...`.
+1. Branch from `develop`: `feat/...`, `fix/...`, `docs/...` or `chore/...`.
 2. Write the code and tests.
 3. Update documentation in the same commit. The `docs` gate requires it.
 4. Run the local gates.
-5. Open a PR with the template, explaining what changes and how you proved it.
+5. Open a PR to `develop` with the template, explaining what changes and how you proved it.
+
+## Release
+
+1. Open a PR from `develop` to `main` titled `chore(release): vX.Y.Z` or
+   `release: vX.Y.Z`.
+2. Wait for `release-source` and every required check.
+3. Squash merge into `main`.
+4. Run the `release` workflow from `main` with the same version. It creates the tag and the
+   GitHub Release.
 
 ## Commits
 
