@@ -13,7 +13,7 @@ Both branches are protected. The maintainer can apply the rules with:
 bash scripts/setup-branch-protection.sh dduartess/greengate
 ```
 
-The script requires `gh` authenticated with administration permission on the repository.
+The script requires `gh` authenticated with administration permission and `jq`.
 
 ## Required checks
 
