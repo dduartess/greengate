@@ -2,6 +2,9 @@
 
 <!-- What it does, and why it is worth doing. -->
 
+> Target `develop` for normal changes. A PR to `main` must come from `develop` and be titled
+> `chore(release): ...` or `release: ...`.
+
 ## Type
 
 - [ ] `feat`: new behavior
@@ -35,5 +38,6 @@ Docs-Impact: none
 
 - [ ] `bun run verify` passes.
 - [ ] Commits follow Conventional Commits.
+- [ ] The PR targets `develop`, or targets `main` from `develop` with a release title.
 - [ ] A test covers the new behavior or the correction.
 - [ ] Package architecture is respected.

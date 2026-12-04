@@ -3,7 +3,7 @@ name: ci
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, develop]
 
 permissions:
   contents: read
@@ -53,7 +53,7 @@ jobs:
       - name: Install
         run: bun install --frozen-lockfile
       - name: Documentation
-        run: bun scripts/check-docs.ts --base "origin/${{ github.base_ref || 'main' }}" --head HEAD
+        run: bun scripts/check-docs.ts --base "origin/${{ github.base_ref || github.ref_name }}" --head HEAD
         env:
           PR_BODY: ${{ github.event.pull_request.body }}
           GREEN_GATE_DOCS_IMPACT: ${{ github.actor == 'dependabot[bot]' && 'none' || '' }}

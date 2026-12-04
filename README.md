@@ -74,7 +74,7 @@ bun packages/cli/src/index.ts review --diff changes.patch --dry-run
 - [SPEC-0001: review-only MVP](docs/spec/0001-mvp-review-only.md)
 - [Harness architecture](docs/architecture/harness.md)
 - [Gates](docs/contributing/gates.md)
-- [Branch protection](docs/operations/branch-protection.md)
+- [Branching and protection](docs/operations/branch-protection.md)
 
 ## Roadmap
 
