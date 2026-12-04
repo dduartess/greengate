@@ -31,7 +31,7 @@ bun run architecture:check
 | `test` | behavior | `bun test` |
 | `build` | packaging | `bun run build` |
 | `commits` | Conventional Commits | commitlint |
-| `dependency-review` | vulnerable or incompatible dependency | GitHub |
+| `audit` | vulnerable dependency | `bun audit` |
 | `codeql` | insecure code patterns | GitHub |
 
 ## Required documentation
@@ -72,7 +72,7 @@ Use them only in an emergency and explain why in the PR.
 | Workflow | Jobs | When |
 | --- | --- | --- |
 | `ci.yml` | `quality`, `docs`, `commits`, `architecture` | push to `main` and PR |
-| `security.yml` | `gitleaks`, `secrets`, `dependency-review` | push, PR and weekly |
+| `security.yml` | `gitleaks`, `secrets`, `audit` | push, PR and weekly |
 | `codeql.yml` | `analyze` | push, PR and weekly |
 | `scorecard.yml` | `scorecard` | weekly and push to `main` |
 
@@ -94,9 +94,8 @@ Use them only in an emergency and explain why in the PR.
 
 Dependency updates are grouped by minor/patch and major is ignored. A Dependabot PR does
 not need its own documentation: CI treats the `dependabot[bot]` actor as
-`Docs-Impact: none`. Any other PR must still document. `dependency-review` is skipped for
-Dependabot because the bot's PR token is read-only and the dependency diff endpoint
-returns 403.
+`Docs-Impact: none`. Any other PR must still document. The `audit` job runs on every PR,
+Dependabot included, against the committed `bun.lock`.
 
 ## Formatting
 
