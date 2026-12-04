@@ -19,37 +19,37 @@ export function collectPatch(options: ReviewOptions): string {
     const head = options.head ?? "HEAD";
     const result = spawnSync("git", ["diff", `${options.base}...${head}`], { encoding: "utf8" });
     if (result.status !== 0) {
-      throw new Error(result.stderr.trim() || "git diff falhou");
+      throw new Error(result.stderr.trim() || "git diff failed");
     }
     return result.stdout;
   }
 
-  throw new Error("informe --diff ou --base/--head");
+  throw new Error("provide --diff or --base/--head");
 }
 
 export const reviewCommand = new Command("review")
-  .description("Revisa um diff ou uma PR")
-  .option("--diff <file>", "patch unificado já pronto")
-  .option("--base <ref>", "ref base")
-  .option("--head <ref>", "ref head", "HEAD")
-  .option("--pr <number>", "número da PR (entra no M2)")
-  .option("--dry-run", "monta o resumo sem chamar provedor")
-  .option("--format <format>", "terminal ou json", "terminal")
+  .description("Reviews a diff or a PR")
+  .option("--diff <file>", "unified patch already available")
+  .option("--base <ref>", "base ref")
+  .option("--head <ref>", "head ref", "HEAD")
+  .option("--pr <number>", "PR number (arrives in M2)")
+  .option("--dry-run", "builds the summary without calling a provider")
+  .option("--format <format>", "terminal or json", "terminal")
   .action((options: ReviewOptions) => {
     if (options.pr) {
-      console.error("--pr entra no M2. Use --diff ou --base/--head.");
+      console.error("--pr arrives in M2. Use --diff or --base/--head.");
       process.exitCode = 1;
       return;
     }
 
     if (!options.dryRun) {
-      console.error("A execução de provedor entra no M0. Use --dry-run.");
+      console.error("Provider execution arrives in M0. Use --dry-run.");
       process.exitCode = 1;
       return;
     }
 
     if (options.format !== "terminal" && options.format !== "json") {
-      console.error("--format aceita terminal ou json.");
+      console.error("--format accepts terminal or json.");
       process.exitCode = 1;
       return;
     }
@@ -86,8 +86,8 @@ export const reviewCommand = new Command("review")
     }
 
     console.log("GreenGate review (dry-run)");
-    console.log(`  arquivos: ${fileList.length}`);
-    console.log(`  linhas: +${summary.additions} -${summary.deletions}`);
-    console.log(`  tokens estimados do diff: ${estimatedTokens}`);
+    console.log(`  files: ${fileList.length}`);
+    console.log(`  lines: +${summary.additions} -${summary.deletions}`);
+    console.log(`  estimated diff tokens: ${estimatedTokens}`);
     for (const file of fileList) console.log(`  ${file}`);
   });

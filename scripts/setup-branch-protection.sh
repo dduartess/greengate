@@ -26,4 +26,4 @@ gh api -X PUT "repos/${REPO}/branches/${BRANCH}/protection" \
 }
 JSON
 
-echo "proteção aplicada em ${REPO}:${BRANCH}"
+echo "protection applied to ${REPO}:${BRANCH}"

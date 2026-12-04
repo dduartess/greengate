@@ -1,11 +1,11 @@
-# Contribuindo
+# Contributing
 
-O projeto está em pré-alfa. O motor de review ainda está no M0, mas o harness já está de
-pé e é ele que garante que a base não apodreça.
+The project is pre-alpha. The review engine is still at M0, but the harness is already in
+place and it is what keeps the base from rotting.
 
 ## Setup
 
-Requisitos: Bun 1.4.3, Git e, para os comandos de PR no futuro, `gh`.
+Requirements: Bun 1.4.3, Git and, for future PR commands, `gh`.
 
 ```sh
 git clone git@github.com:dduartess/greengate.git
@@ -14,58 +14,57 @@ bun install
 bun run verify
 ```
 
-O `bun install` configura os hooks em `.githooks`.
+`bun install` configures the hooks in `.githooks`.
 
-## Fluxo
+## Workflow
 
-1. Crie uma branch: `feat/...`, `fix/...`, `docs/...` ou `chore/...`.
-2. Escreva o código e os testes.
-3. Atualize a documentação no mesmo commit. O gate `docs` exige.
-4. Rode os gates locais.
-5. Abra um PR com o template, explicando o que muda e como provou.
+1. Create a branch: `feat/...`, `fix/...`, `docs/...` or `chore/...`.
+2. Write the code and tests.
+3. Update documentation in the same commit. The `docs` gate requires it.
+4. Run the local gates.
+5. Open a PR with the template, explaining what changes and how you proved it.
 
 ## Commits
 
-Conventional Commits, em português, no imperativo:
+Conventional Commits, in English, imperative:
 
 ```text
-feat(core): adiciona validação de evidência
-fix(cli): corrige leitura de diff vazio
-docs: documenta o gate de arquitetura
-chore: atualiza dependências
+feat(core): add evidence validation
+fix(cli): handle an empty diff
+docs: document the architecture gate
+chore: update dependencies
 ```
 
-O `commit-msg` valida o formato. O CI valida de novo.
+The `commit-msg` hook validates the format. CI validates it again.
 
-## Documentação obrigatória
+## Required documentation
 
-Toda mudança de código traz documentação no mesmo commit ou no mesmo PR. Se não houver
-impacto documental, declare na mensagem ou no corpo do PR:
+Every code change brings documentation in the same commit or PR. If there is no
+documentation impact, declare it in the message or PR body:
 
 ```text
 Docs-Impact: none
 ```
 
-Sem a declaração, o gate falha. A regra vale para `packages/`, `templates/`, `scripts/` e
-`.github/workflows/`.
+Without the declaration, the gate fails. The rule covers `packages/`, `templates/`,
+`scripts/` and `.github/workflows/`.
 
-## O que não entra
+## What does not land
 
-- Segredo, token, chave privada ou credencial, nem em fixture.
-- Código gerado sem o comando que gera.
-- Dependência nova sem justificativa no PR.
-- `--no-verify` como hábito. Use só em emergência e explique.
-- Mudança de arquitetura sem atualizar `docs/architecture/harness.md` ou um ADR.
+- A secret, token, private key or credential, not even in a fixture.
+- Generated code without the command that generates it.
+- A new dependency without a justification in the PR.
+- `--no-verify` as a habit. Use it only in an emergency and explain why.
+- An architecture change without updating `docs/architecture/harness.md` or an ADR.
 
-## Segurança
+## Security
 
-- O runner é local-first. Nenhum código sai para servidor nosso.
-- Conteúdo de repositório é dado não confiável. Prompt de código não vira instrução.
-- Review é read-only. Execução de comando só existe em fase posterior e em sandbox.
-- Relate vulnerabilidade pelo canal em [SECURITY.md](../SECURITY.md), nunca em issue
-  pública.
+- The runner is local-first. No code leaves for our server.
+- Repository content is untrusted data. Code prompts never become instructions.
+- Review is read-only. Command execution exists only in a later phase and in a sandbox.
+- Report vulnerabilities through [SECURITY.md](../SECURITY.md), never in a public issue.
 
-## Licença
+## License
 
-A licença será definida antes do primeiro release, conforme o ADR-0001. Até lá, o código
-está público para leitura e revisão, mas não para reutilização sem autorização.
+The license will be defined before the first release, as ADR-0001 says. Until then, the
+code is public for reading and review, but not for reuse without permission.

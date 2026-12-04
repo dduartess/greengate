@@ -1,15 +1,15 @@
-# Proteção de branch
+# Branch protection
 
-O repositório usa PR obrigatório em `main`, checks obrigatórios, histórico linear e
-proibição de force push e de deletar a branch. O mantenedor pode aplicar com:
+The repository uses a required PR on `main`, required checks, linear history and no force
+push or branch deletion. The maintainer can apply it with:
 
 ```sh
 bash scripts/setup-branch-protection.sh dduartess/greengate main
 ```
 
-O script exige `gh` autenticado com permissão de administração no repositório.
+The script requires `gh` authenticated with administration permission on the repository.
 
-## Checks obrigatórios
+## Required checks
 
 - `quality`
 - `docs`
@@ -18,28 +18,28 @@ O script exige `gh` autenticado com permissão de administração no repositóri
 - `gitleaks`
 - `secrets`
 
-`dependency-review`, `codeql` e `scorecard` rodam, mas não bloqueiam o merge no começo,
-porque dependem de recursos do GitHub e de publicação de resultados. Quando estiverem
-estáveis, adicione-os à lista do script.
+`dependency-review`, `codeql` and `scorecard` run but do not block the merge at first,
+because they depend on GitHub features and result publishing. When they are stable, add
+them to the script's list.
 
-## Configuração aplicada
+## Applied configuration
 
-- PR obrigatório para `main`.
-- 0 aprovações obrigatórias: o projeto é solo no início. Quando houver mais de um
-  mantenedor, mude para 1.
-- Checks obrigatórios e branch atualizada antes do merge.
-- Histórico linear.
-- Force push desabilitado.
-- Deleção da branch desabilitada.
-- Conversa resolvida antes do merge.
-- Administradores sujeitos às regras? Não no começo. O script usa `enforce_admins: false`
-  para o mantenedor conseguir destravar uma emergência. Isso é um trade-off explícito:
-  com um mantenedor só, travar a própria saída custa mais do que protege.
+- Required PR for `main`.
+- 0 required approvals: the project is solo at first. When there is more than one
+  maintainer, change it to 1.
+- Required checks and an up-to-date branch before merge.
+- Linear history.
+- Force push disabled.
+- Branch deletion disabled.
+- Conversation resolution before merge.
+- Administrators subject to the rules? Not at first. The script uses
+  `enforce_admins: false` so the maintainer can unblock an emergency. This is an explicit
+  trade-off: with a single maintainer, locking your own exit costs more than it protects.
 
-## Fluxo esperado
+## Expected flow
 
-1. Branch `feat/`, `fix/` ou `docs/` a partir de `main`.
-2. Commit em Conventional Commits, com documentação no mesmo commit.
-3. PR com o template preenchido, incluindo impacto documental.
-4. CI verde e conversa resolvida.
-5. Merge pelo botão, sem force push.
+1. `feat/`, `fix/` or `docs/` branch from `main`.
+2. Commit in Conventional Commits, with documentation in the same commit.
+3. PR with the template filled in, including documentation impact.
+4. Green CI and a resolved conversation.
+5. Merge through the button, with no force push.

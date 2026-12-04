@@ -6,8 +6,8 @@ interface DoctorOptions {
 }
 
 export const doctorCommand = new Command("doctor")
-  .description("Mostra quais provedores estão prontos nesta máquina")
-  .option("--json", "saída em JSON")
+  .description("Shows which providers are ready on this machine")
+  .option("--json", "JSON output")
   .action(async (options: DoctorOptions) => {
     const results = await Promise.all(
       providers.map(async (provider) => ({
@@ -24,13 +24,13 @@ export const doctorCommand = new Command("doctor")
 
     console.log("GreenGate doctor\n");
     for (const result of results) {
-      const installed = result.installed ? "instalado" : "ausente";
+      const installed = result.installed ? "installed" : "missing";
       const auth =
         result.authenticated === null
-          ? "login não verificado"
+          ? "login not verified"
           : result.authenticated
-            ? "autenticado"
-            : "não autenticado";
+            ? "authenticated"
+            : "not authenticated";
       const version = result.version ? `  ${result.version}` : "";
       console.log(`  ${result.id.padEnd(10)} ${installed.padEnd(9)} ${auth}${version}`);
     }

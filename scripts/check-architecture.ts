@@ -13,11 +13,11 @@ for (const path of glob.scanSync({ cwd: root })) {
 const violations = checkArchitecture(files);
 
 if (violations.length > 0) {
-  console.error("architecture: imports fora da fronteira.");
+  console.error("architecture: imports outside the boundary.");
   for (const violation of violations) {
     console.error(`  ${violation.path}  ${violation.specifier}  ${violation.reason}`);
   }
   process.exit(1);
 }
 
-console.log(`architecture: ok (${files.length} arquivos)`);
+console.log(`architecture: ok (${files.length} files)`);

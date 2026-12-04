@@ -24,10 +24,10 @@ function cleanPath(raw: string): string {
 }
 
 /**
- * Indexa linhas por lado a partir de um diff unificado.
+ * Indexes line numbers per side from a unified diff.
  *
- * A linha de contexto entra nos dois lados. Um achado em linha de contexto é aceito, um
- * achado fora do diff não é.
+ * Context lines belong to both sides. A finding on a context line is accepted; a finding
+ * outside the diff is not.
  */
 export function indexDiff(patch: string): DiffIndex {
   const files = new Map<string, DiffFile>();

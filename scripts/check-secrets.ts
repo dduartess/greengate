@@ -18,7 +18,7 @@ function git(args: string[]): string {
     stderr: "pipe",
   });
   if (result.exitCode !== 0) {
-    throw new Error(result.stderr.toString().trim() || `git ${args.join(" ")} falhou`);
+    throw new Error(result.stderr.toString().trim() || `git ${args.join(" ")} failed`);
   }
   return result.stdout.toString();
 }
@@ -41,11 +41,11 @@ for (const file of files) {
 }
 
 if (findings.length > 0) {
-  console.error("secrets: possíveis segredos encontrados.");
+  console.error("secrets: possible secrets found.");
   for (const finding of findings) {
     console.error(`  ${finding.path}:${finding.line}  ${finding.rule}  ${finding.preview}`);
   }
   process.exit(1);
 }
 
-console.log(`secrets: ok (${files.length} arquivos)`);
+console.log(`secrets: ok (${files.length} files)`);

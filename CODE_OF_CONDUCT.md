@@ -1,14 +1,15 @@
-# Código de conduta
+# Code of conduct
 
-Este projeto segue o [Contributor Covenant, versão 2.1](https://www.contributor-covenant.org/version/2/1/code_of_conduct/).
+This project follows the
+[Contributor Covenant, version 2.1](https://www.contributor-covenant.org/version/2/1/code_of_conduct/).
 
-Em resumo:
+In short:
 
-- Trate todo mundo com respeito, independentemente de experiência, origem ou identidade.
-- Critique código, não pessoa.
-- Assuma boa-fé. Pergunte antes de acusar.
-- Não publique dado privado, segredo ou conteúdo de conversa de outra pessoa.
-- Assédio, discriminação e ataques pessoais não são tolerados.
+- Treat everyone with respect, regardless of experience, background or identity.
+- Critique code, not people.
+- Assume good faith. Ask before accusing.
+- Do not publish private data, secrets or another person's conversation.
+- Harassment, discrimination and personal attacks are not tolerated.
 
-Violações podem ser reportadas em particular ao mantenedor pelo perfil
-[@dduartess](https://github.com/dduartess). O relato é tratado com confidencialidade.
+Violations can be reported privately to the maintainer through
+[@dduartess](https://github.com/dduartess). Reports are handled confidentially.

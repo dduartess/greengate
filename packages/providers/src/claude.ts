@@ -11,7 +11,7 @@ export const claudeProvider: Provider = {
     yield {
       type: "error",
       code: "NOT_IMPLEMENTED",
-      message: "adapter claude: execução entra no M0",
+      message: "claude adapter: execution arrives in M0",
     };
   },
 };

@@ -22,9 +22,9 @@ export interface VerdictResult {
 }
 
 /**
- * O veredito é calculado por código, nunca escrito pelo modelo.
+ * The verdict is computed by code, never written by the model.
  *
- * Ordem: inconclusivo, gate vermelho, achado bloqueante, GO.
+ * Order: inconclusive, failed gate, blocking finding, GO.
  */
 export function decideVerdict(input: VerdictInput): VerdictResult {
   const failOn = input.failOn ?? ["critical", "important"];
@@ -41,7 +41,7 @@ export function decideVerdict(input: VerdictInput): VerdictResult {
       verdict: "NO-GO",
       blocking,
       reasons: failedGates.map(
-        (gate) => `gate ${gate.name} falhou${gate.detail ? `: ${gate.detail}` : ""}`,
+        (gate) => `gate ${gate.name} failed${gate.detail ? `: ${gate.detail}` : ""}`,
       ),
     };
   }

@@ -11,7 +11,7 @@ export const codexProvider: Provider = {
     yield {
       type: "error",
       code: "NOT_IMPLEMENTED",
-      message: "adapter codex: execução entra no M0",
+      message: "codex adapter: execution arrives in M0",
     };
   },
 };

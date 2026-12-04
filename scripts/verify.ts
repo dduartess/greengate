@@ -21,7 +21,7 @@ for (const step of steps) {
     stderr: "inherit",
   });
   if (result.exitCode !== 0) {
-    console.error(`verify: ${step.name} falhou`);
+    console.error(`verify: ${step.name} failed`);
     process.exit(result.exitCode ?? 1);
   }
 }

@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { PipelineConfigError, parsePipeline } from "../src/schema";
 
 const VALID = `version: 1
-name: exemplo
+name: example
 bots:
   reviewer:
     playbook: prompts/reviewer.md
@@ -23,14 +23,14 @@ pipeline:
 `;
 
 describe("parsePipeline", () => {
-  test("lê um pipeline válido", () => {
+  test("reads a valid pipeline", () => {
     const pipeline = parsePipeline(VALID);
-    expect(pipeline.name).toBe("exemplo");
+    expect(pipeline.name).toBe("example");
     expect(Object.keys(pipeline.bots)).toEqual(["reviewer", "refuter"]);
     expect(pipeline.pipeline).toHaveLength(2);
   });
 
-  test("lê o template review-only do repositório", async () => {
+  test("reads the repository review-only template", async () => {
     const path = new URL("../../../templates/review-only/.greengate.yml", import.meta.url);
     const source = await Bun.file(path).text();
     const pipeline = parsePipeline(source);
@@ -38,40 +38,40 @@ describe("parsePipeline", () => {
     expect(pipeline.policy?.failOn).toEqual(["critical", "important"]);
   });
 
-  test("recusa bot inexistente", () => {
-    const source = VALID.replace("bots: [reviewer]", "bots: [reviewer, ausente]");
+  test("rejects a missing bot", () => {
+    const source = VALID.replace("bots: [reviewer]", "bots: [reviewer, missing]");
     expect(() => parsePipeline(source)).toThrow(PipelineConfigError);
-    expect(() => parsePipeline(source)).toThrow(/ausente não existe/);
+    expect(() => parsePipeline(source)).toThrow(/missing does not exist/);
   });
 
-  test("recusa próxima fase inexistente", () => {
-    const source = VALID.replace("next: refute", "next: nao-existe");
-    expect(() => parsePipeline(source)).toThrow(/nao-existe não existe/);
+  test("rejects a missing next phase", () => {
+    const source = VALID.replace("next: refute", "next: does-not-exist");
+    expect(() => parsePipeline(source)).toThrow(/does-not-exist does not exist/);
   });
 
-  test("recusa fase duplicada", () => {
+  test("rejects a duplicate phase", () => {
     const source = VALID.replace("id: refute", "id: review");
-    expect(() => parsePipeline(source)).toThrow(/fase duplicada/);
+    expect(() => parsePipeline(source)).toThrow(/duplicate phase/);
   });
 
-  test("recusa versão diferente de 1", () => {
+  test("rejects a version other than 1", () => {
     const source = VALID.replace("version: 1", "version: 2");
     expect(() => parsePipeline(source)).toThrow(PipelineConfigError);
   });
 
-  test("recusa pipeline sem bots", () => {
+  test("rejects a pipeline without bots", () => {
     const source = `version: 1
-name: vazio
+name: empty
 bots: {}
 pipeline:
   - id: review
     type: panel
     bots: [x]
 `;
-    expect(() => parsePipeline(source)).toThrow(/pelo menos um bot/);
+    expect(() => parsePipeline(source)).toThrow(/at least one bot/);
   });
 
-  test("recusa YAML inválido", () => {
-    expect(() => parsePipeline("version: [")).toThrow(/YAML inválido/);
+  test("rejects invalid YAML", () => {
+    expect(() => parsePipeline("version: [")).toThrow(/invalid YAML/);
   });
 });

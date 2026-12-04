@@ -1,94 +1,94 @@
 # GreenGate
 
-**Nome de trabalho.** Code review e verificação local-first, usando a assinatura de modelo
-que você já paga.
+**Working name.** Local-first code review and verification using the model subscription
+you already pay for.
 
-> Status: pré-alfa. O harness (workspace, contratos, gates e hooks) está de pé. O motor de
-> review está no M0: `doctor` e `review --dry-run` funcionam; painel, evidência e
-> publicação no PR vêm nas próximas fases.
+> Status: pre-alpha. The harness (workspace, contracts, gates and hooks) is in place. The
+> review engine is at M0: `doctor` and `review --dry-run` work; the panel, evidence and PR
+> publishing come in the next phases.
 
-## O problema
+## The problem
 
-Em fluxo de vibe-coding, a PR nasce mais rápido do que a revisão consegue acompanhar. As
-ferramentas de review existentes são SaaS: usam a chave do fornecedor, cobram por uso e
-recebem seu código em um servidor de terceiros. Quem já paga ChatGPT, Claude ou Gemini
-acaba pagando duas vezes.
+In a vibe-coding workflow, the PR arrives faster than review can follow. Existing review
+tools are SaaS: they use the vendor's key, charge per use and receive your code on a
+third-party server. Anyone already paying for ChatGPT, Claude or Gemini ends up paying
+twice.
 
-## A proposta
+## The proposal
 
-Um runner local que:
+A local runner that:
 
-1. usa o **CLI oficial** já autenticado na sua máquina (`codex`, `claude`, `gemini`,
-   `opencode`) ou uma API key;
-2. monta um **context pack** com o diff, as regras do repositório e a task, em vez de
-   reenviar histórico de conversa;
-3. roda um **painel de revisores independentes** e um refutador;
-4. exige **evidência verificável** para cada achado;
-5. calcula um **veredito determinístico** a partir de gates e achados.
+1. uses the **official CLI** already authenticated on your machine (`codex`, `claude`,
+   `gemini`, `opencode`) or an API key;
+2. builds a **context pack** with the diff, repository rules and task, instead of resending
+   conversation history;
+3. runs a **panel of independent reviewers** and a refuter;
+4. requires **verifiable evidence** for every finding;
+5. computes a **deterministic verdict** from gates and findings.
 
-Nenhum código sai para um servidor do GreenGate. O único destino externo é o provedor que
-você escolher.
+No code leaves for a GreenGate server. The only external destination is the provider you
+choose.
 
-## Princípios
+## Principles
 
-- **Local-first.** Privacidade por construção, sem multi-tenant.
-- **BYO provider.** Você conecta a sua assinatura; nós não revendemos token.
-- **Run efêmero, bot é perfil.** Cada fase abre uma sessão nova e a descarta. O que
-  atravessa é artefato, nunca conversa.
-- **Esteira como código.** O pipeline mora no repositório e roda em qualquer projeto.
-- **Veredito é código.** O modelo escreve achados; os gates decidem o resultado.
-- **Evidência acima de opinião.** Achado sem prova vira "não confirmado".
+- **Local-first.** Privacy by construction, no multi-tenancy.
+- **BYO provider.** You connect your subscription; we never resell tokens.
+- **Ephemeral run, bot as profile.** Each phase opens a fresh session and discards it.
+  Artifacts cross phases, never conversation.
+- **Pipeline as code.** The pipeline lives in the repository and runs on any project.
+- **Verdict is code.** The model writes findings; gates decide the outcome.
+- **Evidence over opinion.** A finding without proof becomes "unconfirmed".
 
-## Uso planejado
+## Planned usage
 
 ```sh
-npx greengate doctor                  # quais provedores estão prontos
-npx greengate init                    # cria .greengate.yml
-npx greengate review --base develop   # revisa a branch antes da PR
-npx greengate review --pr 123 --post  # revisa e comenta na PR
-npx greengate runs show <id>          # veredito, achados e custo
+npx greengate doctor                  # which providers are ready
+npx greengate init                    # creates .greengate.yml
+npx greengate review --base develop   # reviews the branch before the PR
+npx greengate review --pr 123 --post  # reviews and comments on the PR
+npx greengate runs show <id>          # verdict, findings and cost
 ```
 
-## Harness e gates
+## Harness and gates
 
-O harness já protege a base:
+The harness already protects the base:
 
-- workspace Bun com `packages/core`, `pipeline`, `providers` e `cli`;
-- contratos de provider, diff, evidência, achado e veredito;
-- schema e parser do `.greengate.yml`, com o template `review-only`;
-- CLI com `doctor` e `review --dry-run`;
-- gates de arquitetura, documentação, segredos, lint, formato, tipos, testes e build;
-- hooks de `pre-commit`, `commit-msg` e `pre-push`;
-- CI com CodeQL, gitleaks, dependency review e scorecard.
+- Bun workspace with `packages/core`, `pipeline`, `providers` and `cli`;
+- provider, diff, evidence, finding and verdict contracts;
+- `.greengate.yml` schema and parser, with the `review-only` template;
+- CLI with `doctor` and `review --dry-run`;
+- gates for architecture, documentation, secrets, lint, format, types, tests and build;
+- `pre-commit`, `commit-msg` and `pre-push` hooks;
+- CI with CodeQL, gitleaks, dependency review and scorecard.
 
 ```sh
-bun install              # instala e configura os hooks
-bun run verify           # roda todos os gates locais
+bun install              # installs and configures the hooks
+bun run verify           # runs every local gate
 bun packages/cli/src/index.ts doctor
 bun packages/cli/src/index.ts review --diff changes.patch --dry-run
 ```
 
-## Documentação
+## Documentation
 
-- [ADR-0001: local-first, assinatura do usuário e CLI oficial](docs/adr/0001-local-first-byo-cli.md)
-- [SPEC-0001: MVP de review-only](docs/spec/0001-mvp-review-only.md)
-- [Arquitetura do harness](docs/architecture/harness.md)
+- [ADR-0001: local-first, user subscription and official CLI](docs/adr/0001-local-first-byo-cli.md)
+- [SPEC-0001: review-only MVP](docs/spec/0001-mvp-review-only.md)
+- [Harness architecture](docs/architecture/harness.md)
 - [Gates](docs/contributing/gates.md)
-- [Proteção de branch](docs/operations/branch-protection.md)
+- [Branch protection](docs/operations/branch-protection.md)
 
 ## Roadmap
 
-| Marco | Entrega |
+| Milestone | Deliverable |
 | --- | --- |
-| M0 | contrato de provider, `fake`, Codex e Claude, review de um diff |
-| M1 | context pack, painel de 3 lentes, refutação, evidência, veredito |
-| M2 | comentário no PR, GitHub Action, templates |
-| M3 | benchmark de precisão e custo, v0.1 |
-| v0.2 | correção de achados confirmados (SPEC-0002) |
-| v0.3 | QA com stack efêmera e browser (SPEC-0003) |
+| M0 | provider contract, `fake`, Codex and Claude, review of a diff |
+| M1 | context pack, 3-lens panel, refutation, evidence, verdict |
+| M2 | PR comment, GitHub Action, templates |
+| M3 | precision and cost benchmark, v0.1 |
+| v0.2 | fixing confirmed findings (SPEC-0002) |
+| v0.3 | QA with an ephemeral stack and browser (SPEC-0003) |
 
-## Contribuindo
+## Contributing
 
-Leia [CONTRIBUTING.md](CONTRIBUTING.md). As contribuições naturais são adapters de
-provedor, templates de pipeline e fixtures de benchmark. Toda mudança de código exige
-documentação no mesmo commit ou PR, e a decisão de licença está aberta no ADR-0001.
+Read [CONTRIBUTING.md](CONTRIBUTING.md). Natural contributions are provider adapters,
+pipeline templates and benchmark fixtures. Every code change requires documentation in the
+same commit or PR, and the license decision is open in ADR-0001.

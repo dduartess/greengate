@@ -1,105 +1,105 @@
 # Gates
 
-Tudo que protege o repositório está aqui. O mesmo gate roda local e em CI; o CI é a
-autoridade final.
+Everything that protects the repository lives here. The same gate runs locally and in CI;
+CI is the final authority.
 
-## Comandos
+## Commands
 
 ```sh
-bun install              # instala dependências e configura os hooks
-bun run verify           # roda todos os gates locais
+bun install              # installs dependencies and configures the hooks
+bun run verify           # runs every local gate
 bun run lint             # Biome
-bun run format:check     # formatação
+bun run format:check     # formatting
 bun run typecheck        # TypeScript
-bun run test             # testes
-bun run build            # build dos pacotes
-bun run docs:check       # documentação por mudança
-bun run secrets:check    # varredura de segredos
+bun run test             # tests
+bun run build            # package builds
+bun run docs:check       # documentation per change
+bun run secrets:check    # secret scan
 bun run architecture:check
 ```
 
-## O que cada gate protege
+## What each gate protects
 
-| Gate | Protege | Onde |
+| Gate | Protects | Where |
 | --- | --- | --- |
-| `architecture` | fronteira entre pacotes e imports internos | `scripts/check-architecture.ts` |
-| `docs` | documentação obrigatória em mudança de código | `scripts/check-docs.ts` |
-| `secrets` | token, chave privada e chave de API no repositório | `scripts/check-secrets.ts` + gitleaks |
-| `lint` | regras e consistência do código | Biome |
-| `format` | formatação | Biome |
-| `typecheck` | tipos | `tsc --noEmit` |
-| `test` | comportamento | `bun test` |
-| `build` | empacotamento | `bun run build` |
+| `architecture` | package boundaries and internal imports | `scripts/check-architecture.ts` |
+| `docs` | required documentation on code changes | `scripts/check-docs.ts` |
+| `secrets` | token, private key and API key in the repository | `scripts/check-secrets.ts` + gitleaks |
+| `lint` | code rules and consistency | Biome |
+| `format` | formatting | Biome |
+| `typecheck` | types | `tsc --noEmit` |
+| `test` | behavior | `bun test` |
+| `build` | packaging | `bun run build` |
 | `commits` | Conventional Commits | commitlint |
-| `dependency-review` | dependência vulnerável ou licença incompatível | GitHub |
-| `codeql` | padrão de código inseguro | GitHub |
+| `dependency-review` | vulnerable or incompatible dependency | GitHub |
+| `codeql` | insecure code patterns | GitHub |
 
-## Documentação obrigatória
+## Required documentation
 
-Mudou código, muda documentação. O gate considera código:
+If code changed, documentation changes. The gate treats as code:
 
 - `packages/*/src/**`
-- `apps/*/src/**` (quando existir)
+- `apps/*/src/**` (when it exists)
 - `templates/**`
 - `scripts/**`
 - `.github/workflows/**`
 - `package.json`, `tsconfig.json`, `biome.json`, `commitlint.config.mjs`
 
-Considera documentação: `docs/**/*.md`, `README.md`, `CONTRIBUTING.md`, `SECURITY.md` e
-`CODE_OF_CONDUCT.md`. Teste e fixture não contam como código.
+It treats as documentation: `docs/**/*.md`, `README.md`, `CONTRIBUTING.md`, `SECURITY.md`
+and `CODE_OF_CONDUCT.md`. Tests and fixtures do not count as code.
 
-Se a mudança não tem impacto documental, declare na mensagem do commit ou no corpo da PR:
+If the change has no documentation impact, declare it in the commit message or PR body:
 
 ```text
 Docs-Impact: none
 ```
 
-A dispensa é explícita. O gate nunca aceita omissão.
+The waiver is explicit. The gate never accepts omission.
 
 ## Local
 
-O `bun install` configura `core.hooksPath` para `.githooks`:
+`bun install` configures `core.hooksPath` to `.githooks`:
 
-- `pre-commit`: segredos nos arquivos staged, documentação no mesmo commit e Biome.
+- `pre-commit`: secrets in staged files, documentation in the same commit and Biome.
 - `commit-msg`: Conventional Commits.
-- `pre-push`: `typecheck` e `test`.
+- `pre-push`: `typecheck` and `test`.
 
-`git commit --no-verify` e `git push --no-verify` funcionam, mas o CI vai reprovar. Use
-apenas em emergência e diga por quê no PR.
+`git commit --no-verify` and `git push --no-verify` work, but CI will reject the change.
+Use them only in an emergency and explain why in the PR.
 
 ## CI
 
-| Workflow | Jobs | Quando |
+| Workflow | Jobs | When |
 | --- | --- | --- |
-| `ci.yml` | `quality`, `docs`, `commits`, `architecture` | push em `main` e PR |
-| `security.yml` | `gitleaks`, `secrets`, `dependency-review` | push, PR e semanal |
-| `codeql.yml` | `analyze` | push, PR e semanal |
-| `scorecard.yml` | `scorecard` | semanal e push em `main` |
+| `ci.yml` | `quality`, `docs`, `commits`, `architecture` | push to `main` and PR |
+| `security.yml` | `gitleaks`, `secrets`, `dependency-review` | push, PR and weekly |
+| `codeql.yml` | `analyze` | push, PR and weekly |
+| `scorecard.yml` | `scorecard` | weekly and push to `main` |
 
-## Se um gate falhar
+## When a gate fails
 
-- `docs`: atualize `docs/` ou declare `Docs-Impact: none`.
-- `secrets`: remova o segredo, rotacione a credencial e reescreva o histórico se ele já foi
-  enviado. O gitleaks não perdoa segredo em commit antigo.
-- `architecture`: mova o tipo para `core` ou use a alias pública do pacote.
-- `commits`: reescreva a mensagem no padrão `tipo: descrição`.
-- `quality`: rode `bun run lint`, `bun run format` e os testes antes de subir.
+- `docs`: update `docs/` or declare `Docs-Impact: none`.
+- `secrets`: remove the secret, rotate the credential and rewrite history if it was already
+  pushed. gitleaks does not forgive a secret in an old commit.
+- `architecture`: move the type to `core` or use the package's public alias.
+- `commits`: rewrite the message in the `type: description` format.
+- `quality`: run `bun run lint`, `bun run format` and the tests before pushing.
 
-## Proteção de branch
+## Branch protection
 
-O script `scripts/setup-branch-protection.sh` aplica os checks obrigatórios em `main`.
-Detalhes em [branch-protection.md](../operations/branch-protection.md).
+`scripts/setup-branch-protection.sh` applies the required checks to `main`. Details in
+[branch-protection.md](../operations/branch-protection.md).
 
 ## Dependabot
 
-Atualizações de dependência são agrupadas por minor/patch e major é ignorado. Um PR do
-Dependabot não precisa de documentação própria: o CI trata o ator `dependabot[bot]` como
-`Docs-Impact: none`. Qualquer outro PR continua obrigado a documentar. O
-`dependency-review` é pulado para o Dependabot, porque o token do PR do bot é somente
-leitura e o endpoint de diff de dependências responde 403.
+Dependency updates are grouped by minor/patch and major is ignored. A Dependabot PR does
+not need its own documentation: CI treats the `dependabot[bot]` actor as
+`Docs-Impact: none`. Any other PR must still document. `dependency-review` is skipped for
+Dependabot because the bot's PR token is read-only and the dependency diff endpoint
+returns 403.
 
-## Formatação
+## Formatting
 
-O Biome formata e verifica código (`.ts`, `.json`, `.mjs`), não Markdown. Os documentos
-seguem o `.editorconfig` e são revisados por leitura, sem formatador automático. Isso evita
-que uma atualização minor do Biome reescreva docs e quebre o gate de formato.
+Biome formats and checks code (`.ts`, `.json`, `.mjs`), not Markdown. Documents follow
+`.editorconfig` and are reviewed by reading, with no automatic formatter. This avoids a
+minor Biome update rewriting docs and breaking the format gate.

@@ -35,8 +35,8 @@ function specifiers(content: string): string[] {
 }
 
 /**
- * O core não depende de ninguém. Pipeline e providers dependem do core. A CLI
- * depende dos três. Ninguém importa caminho interno de outro pacote.
+ * core depends on nothing. pipeline and providers depend on core. cli depends on all
+ * three. No package imports another package's internal path.
  */
 export function checkArchitecture(files: readonly SourceFile[]): Violation[] {
   const violations: Violation[] = [];
@@ -55,7 +55,7 @@ export function checkArchitecture(files: readonly SourceFile[]): Violation[] {
         violations.push({
           path: file.path,
           specifier,
-          reason: "importa caminho interno de outro pacote",
+          reason: "imports another package's internal path",
         });
         continue;
       }
@@ -64,7 +64,7 @@ export function checkArchitecture(files: readonly SourceFile[]): Violation[] {
         violations.push({
           path: file.path,
           specifier,
-          reason: `o pacote ${packageName} não pode importar ${specifier}`,
+          reason: `${packageName} cannot import ${specifier}`,
         });
       }
     }

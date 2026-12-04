@@ -1,64 +1,66 @@
-# Arquitetura do harness
+# Harness architecture
 
-O repositório é um workspace de pacotes pequenos com fronteiras explícitas. O objetivo é
-que o motor de review cresça sem virar um monólito e que qualquer contribuição saiba onde
-entrar.
+The repository is a workspace of small packages with explicit boundaries. The goal is for
+the review engine to grow without becoming a monolith and for any contribution to know
+where it belongs.
 
 ## Layout
 
 ```text
 packages/
-  core/        contratos, diff, evidência, veredito. Não depende de ninguém.
-  pipeline/    schema e parser do .greengate.yml. Depende de core.
-  providers/   adapters de provedor (codex, claude, fake). Depende de core.
-  cli/         comandos doctor e review. Depende de core, pipeline e providers.
-templates/     pipelines prontos para copiar.
-scripts/       gates locais (docs, segredos, arquitetura) e verificação.
-docs/          ADRs, specs, gates e operação.
-.githooks/     pre-commit, commit-msg e pre-push.
-.github/       CI, segurança, dependabot e template de PR.
+  core/        contracts, diff, evidence, verdict. Depends on nothing.
+  pipeline/    .greengate.yml schema and parser. Depends on core.
+  providers/   provider adapters (codex, claude, fake). Depends on core.
+  cli/         doctor and review commands. Depends on core, pipeline and providers.
+templates/     ready-to-copy pipelines.
+scripts/       local gates (docs, secrets, architecture) and verification.
+docs/          ADRs, specs, gates and operations.
+.githooks/     pre-commit, commit-msg and pre-push.
+.github/       CI, security, dependabot and PR template.
 ```
 
-## Fronteiras
+## Boundaries
 
-| Pacote | Pode importar | Não pode |
+| Package | May import | May not |
 | --- | --- | --- |
-| `core` | nada | qualquer outro pacote |
+| `core` | nothing | any other package |
 | `pipeline` | `core` | `providers`, `cli` |
 | `providers` | `core` | `pipeline`, `cli` |
-| `cli` | `core`, `pipeline`, `providers` | nada além desses |
+| `cli` | `core`, `pipeline`, `providers` | anything else |
 
-Regras adicionais:
+Additional rules:
 
-- Nenhum pacote importa caminho interno de outro (`../outro/src/...`). Use o alias
-  `@greengate/*`.
-- Testes ficam fora da checagem de fronteira.
-- `scripts/` e `.github/workflows/` são harness: mudam com documentação, não entram nas
-  regras de pacote.
+- No package imports another package's internal path (`../other/src/...`). Use the
+  `@greengate/*` alias.
+- Tests are outside the boundary check.
+- `scripts/` and `.github/workflows/` are harness: they change with documentation and do
+  not follow the package rules.
 
-O gate `architecture` lê os imports de `packages/*/src/**/*.ts` e falha quando a regra é
-violada. A implementação está em `scripts/lib/architecture.ts` e tem teste próprio.
+The `architecture` gate reads imports from `packages/*/src/**/*.ts` and fails when the rule
+is violated. The implementation lives in `scripts/lib/architecture.ts` and has its own
+test.
 
-## Modelo de execução
+## Execution model
 
-1. Um run é uma PR e um `head_sha`, nunca uma conversa.
-2. Cada fase abre uma sessão nova no provedor e a descarta ao fim.
-3. O que atravessa entre fases é artefato: diff, `Finding[]`, saída de gate, relatório.
-4. O modelo escreve achados; o código valida evidência, aplica gates e calcula o veredito.
-5. O provider `fake` é determinístico e sem rede, usado em todo teste de CI.
+1. A run is a PR and a `head_sha`, never a conversation.
+2. Each phase opens a fresh provider session and discards it at the end.
+3. Artifacts cross phases: diff, `Finding[]`, gate output, report.
+4. The model writes findings; code validates evidence, applies gates and computes the
+   verdict.
+5. The `fake` provider is deterministic and network-free, used in every CI test.
 
-## Onde cada coisa entra
+## Where each thing goes
 
-- **Novo provedor:** `packages/providers/src/<id>.ts` implementando `Provider`, teste de
-  contrato em `packages/providers/test/`, e uma linha em `providers/src/index.ts`.
-- **Nova fase:** `packages/pipeline/src/schema.ts` e o executor em `packages/core` ou no
-  pacote que a fase precisar. O schema precisa continuar compatível com `version: 1`.
-- **Novo gate local:** `scripts/` e um passo em `scripts/verify.ts`; documente em
+- **New provider:** `packages/providers/src/<id>.ts` implementing `Provider`, a contract
+  test in `packages/providers/test/`, and one line in `providers/src/index.ts`.
+- **New phase:** `packages/pipeline/src/schema.ts` and the executor in `packages/core` or
+  whichever package the phase needs. The schema must stay compatible with `version: 1`.
+- **New local gate:** `scripts/` and a step in `scripts/verify.ts`; document it in
   `docs/contributing/gates.md`.
-- **Novo template:** `templates/<nome>/.greengate.yml` e prompts em
-  `templates/<nome>/prompts/`.
+- **New template:** `templates/<name>/.greengate.yml` and prompts in
+  `templates/<name>/prompts/`.
 
-## Decisões
+## Decisions
 
-- [ADR-0001: local-first, assinatura do usuário e CLI oficial](../adr/0001-local-first-byo-cli.md)
-- [SPEC-0001: MVP de review-only](../spec/0001-mvp-review-only.md)
+- [ADR-0001: local-first, user subscription and official CLI](../adr/0001-local-first-byo-cli.md)
+- [SPEC-0001: review-only MVP](../spec/0001-mvp-review-only.md)
