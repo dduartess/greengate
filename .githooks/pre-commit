@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+bun scripts/check-secrets.ts --staged
+bun scripts/check-docs.ts --staged
+
+files=()
+while IFS= read -r -d '' file; do
+  files+=("$file")
+done < <(git diff --cached -z --name-only --diff-filter=ACMR -- '*.ts' '*.tsx' '*.js' '*.mjs' '*.json' '*.jsonc')
+
+if [ ${#files[@]} -gt 0 ]; then
+  bunx biome check --no-errors-on-unmatched "${files[@]}"
+fi

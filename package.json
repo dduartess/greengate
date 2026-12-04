@@ -1,0 +1,32 @@
+{
+  "name": "greengate",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "bun@1.4.3",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "prepare": "bun scripts/install-hooks.ts",
+    "lint": "biome lint .",
+    "format": "biome format --write .",
+    "format:check": "biome format .",
+    "typecheck": "tsc --noEmit",
+    "test": "bun test",
+    "test:coverage": "bun test --coverage",
+    "build": "bun run --filter '*' build",
+    "docs:check": "bun scripts/check-docs.ts",
+    "secrets:check": "bun scripts/check-secrets.ts",
+    "architecture:check": "bun scripts/check-architecture.ts",
+    "commitlint": "commitlint --from origin/main --to HEAD",
+    "verify": "bun scripts/verify.ts"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.5.10",
+    "@commitlint/cli": "^19.8.1",
+    "@commitlint/config-conventional": "^19.8.1",
+    "@types/bun": "^1.3.3",
+    "typescript": "^5.9.3"
+  }
+}
