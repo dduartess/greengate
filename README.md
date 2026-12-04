@@ -3,8 +3,9 @@
 **Nome de trabalho.** Code review e verificação local-first, usando a assinatura de modelo
 que você já paga.
 
-> Status: pré-alfa. Este repositório contém a arquitetura e a especificação do MVP. Ainda
-> não há código de produto.
+> Status: pré-alfa. O harness (workspace, contratos, gates e hooks) está de pé. O motor de
+> review está no M0: `doctor` e `review --dry-run` funcionam; painel, evidência e
+> publicação no PR vêm nas próximas fases.
 
 ## O problema
 
@@ -48,10 +49,32 @@ npx greengate review --pr 123 --post  # revisa e comenta na PR
 npx greengate runs show <id>          # veredito, achados e custo
 ```
 
+## Harness e gates
+
+O harness já protege a base:
+
+- workspace Bun com `packages/core`, `pipeline`, `providers` e `cli`;
+- contratos de provider, diff, evidência, achado e veredito;
+- schema e parser do `.greengate.yml`, com o template `review-only`;
+- CLI com `doctor` e `review --dry-run`;
+- gates de arquitetura, documentação, segredos, lint, formato, tipos, testes e build;
+- hooks de `pre-commit`, `commit-msg` e `pre-push`;
+- CI com CodeQL, gitleaks, dependency review e scorecard.
+
+```sh
+bun install              # instala e configura os hooks
+bun run verify           # roda todos os gates locais
+bun packages/cli/src/index.ts doctor
+bun packages/cli/src/index.ts review --diff changes.patch --dry-run
+```
+
 ## Documentação
 
 - [ADR-0001: local-first, assinatura do usuário e CLI oficial](docs/adr/0001-local-first-byo-cli.md)
 - [SPEC-0001: MVP de review-only](docs/spec/0001-mvp-review-only.md)
+- [Arquitetura do harness](docs/architecture/harness.md)
+- [Gates](docs/contributing/gates.md)
+- [Proteção de branch](docs/operations/branch-protection.md)
 
 ## Roadmap
 
@@ -66,6 +89,6 @@ npx greengate runs show <id>          # veredito, achados e custo
 
 ## Contribuindo
 
-Ainda não há código. Quando houver, as contribuições naturais são adapters de provedor,
-templates de pipeline e fixtures de benchmark. O desenho completo está nos documentos
-acima, e a decisão de licença está aberta no ADR-0001.
+Leia [CONTRIBUTING.md](CONTRIBUTING.md). As contribuições naturais são adapters de
+provedor, templates de pipeline e fixtures de benchmark. Toda mudança de código exige
+documentação no mesmo commit ou PR, e a decisão de licença está aberta no ADR-0001.
