@@ -94,4 +94,12 @@ Detalhes em [branch-protection.md](../operations/branch-protection.md).
 
 Atualizações de dependência são agrupadas por minor/patch e major é ignorado. Um PR do
 Dependabot não precisa de documentação própria: o CI trata o ator `dependabot[bot]` como
-`Docs-Impact: none`. Qualquer outro PR continua obrigado a documentar.
+`Docs-Impact: none`. Qualquer outro PR continua obrigado a documentar. O
+`dependency-review` é pulado para o Dependabot, porque o token do PR do bot é somente
+leitura e o endpoint de diff de dependências responde 403.
+
+## Formatação
+
+O Biome formata e verifica código (`.ts`, `.json`, `.mjs`), não Markdown. Os documentos
+seguem o `.editorconfig` e são revisados por leitura, sem formatador automático. Isso evita
+que uma atualização minor do Biome reescreva docs e quebre o gate de formato.

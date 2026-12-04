@@ -615,7 +615,7 @@ veredito, custo e evidência em menos de 10 minutos.
 
 ## Apêndice B: exemplo de relatório
 
-```markdown
+````markdown
 # GreenGate · PR #2072
 
 - **Veredito:** NO-GO
@@ -643,4 +643,4 @@ Sessão não é invalidada no logout.
 ## Refutados
 
 - F-001: já tratado em `middleware.ts:40`.
-```
+````
