@@ -25,8 +25,8 @@ structured outputs (no `minLength`, `minimum`, `const` or `oneOf`), because Code
 rejects the rest. The parser then enforces the stricter rules (positive line,
 non-empty strings, confidence in `[0, 1]`) and fails loudly on violations.
 
-M0 scope: one lens (`correctness`) over the raw diff, terminal and JSON output.
-Context pack, panel, refuter, evidence validation and verdict arrive in M1.
+M1 adds the context pack, panel, refuter, evidence validation, verdict, report and
+history; see [Pipeline](pipeline.md). Gates and test signals are still M2 work.
 
 ## Adding an adapter
 

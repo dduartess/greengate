@@ -1,5 +1,7 @@
 import { describe, expect, test } from "bun:test";
-import { resolve } from "node:path";
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
 
 const root = resolve(import.meta.dir, "../../..");
 const cli = resolve(root, "packages/cli/src/index.ts");
@@ -20,18 +22,52 @@ describe("cli", () => {
     expect(json.estimatedTokens).toBeGreaterThan(0);
   });
 
-  test("review with the fake provider returns validated findings", () => {
+  test("review with the fake provider returns a GO verdict", () => {
+    const repo = mkdtempSync(join(tmpdir(), "greengate-cli-"));
     const result = Bun.spawnSync(
-      ["bun", cli, "review", "--diff", fixture, "--provider", "fake", "--format", "json"],
+      [
+        "bun",
+        cli,
+        "review",
+        "--diff",
+        fixture,
+        "--provider",
+        "fake",
+        "--format",
+        "json",
+        "--repo",
+        repo,
+        "--out",
+        join(repo, "report.md"),
+        "--no-history",
+      ],
       { cwd: root, stdout: "pipe", stderr: "pipe" },
     );
 
     expect(result.exitCode).toBe(0);
     const json = JSON.parse(result.stdout.toString());
-    expect(json.provider).toBe("fake");
-    expect(json.dryRun).toBe(false);
+    expect(json.verdict).toBe("GO");
+    expect(json.lensRuns[0].provider).toBe("fake");
     expect(json.findings).toEqual([]);
     expect(json.usage.costUsd).toBe(0);
+  });
+
+  test("init writes the pipeline once", () => {
+    const repo = mkdtempSync(join(tmpdir(), "greengate-init-"));
+    const first = Bun.spawnSync(["bun", cli, "init", "--repo", repo], {
+      cwd: root,
+      stdout: "pipe",
+      stderr: "pipe",
+    });
+    const second = Bun.spawnSync(["bun", cli, "init", "--repo", repo], {
+      cwd: root,
+      stdout: "pipe",
+      stderr: "pipe",
+    });
+
+    expect(first.exitCode).toBe(0);
+    expect(first.stdout.toString()).toContain("created .greengate.yml");
+    expect(second.stdout.toString()).toContain("kept    .greengate.yml");
   });
 
   test("doctor --json lists providers", () => {

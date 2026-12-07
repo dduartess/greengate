@@ -6,7 +6,7 @@ import {
   type RunBudget,
   type Usage,
 } from "@greengate/core";
-import { buildReviewPrompt, type Lens } from "./lens";
+import { buildReviewPrompt, type Lens, type PackFile } from "./lens";
 
 export interface ReviewInput {
   provider: Provider;
@@ -16,6 +16,8 @@ export interface ReviewInput {
   cwd: string;
   budget: RunBudget;
   rules?: string;
+  files?: readonly PackFile[];
+  task?: string;
   signal?: AbortSignal;
 }
 
@@ -25,6 +27,23 @@ export interface ReviewResult {
   text: string;
 }
 
+export interface ProviderJsonInput {
+  provider: Provider;
+  system: string;
+  context: string;
+  model: string;
+  cwd: string;
+  budget: RunBudget;
+  outputSchema: unknown;
+  signal?: AbortSignal;
+}
+
+export interface ProviderJsonResult {
+  data: unknown;
+  text: string;
+  usage?: Usage;
+}
+
 export class ProviderRunError extends Error {
   constructor(message: string) {
     super(message);
@@ -32,19 +51,18 @@ export class ProviderRunError extends Error {
   }
 }
 
-/** Runs the one lens and returns validated findings. Text streaming is intentionally flat in M0. */
-export async function runReview(input: ReviewInput): Promise<ReviewResult> {
-  const context = buildReviewPrompt({ lens: input.lens, diff: input.patch, rules: input.rules });
+/** Runs one provider call and returns its final JSON answer. */
+export async function runProviderJson(input: ProviderJsonInput): Promise<ProviderJsonResult> {
   let text = "";
   let usage: Usage | undefined;
 
   for await (const event of input.provider.run({
     model: input.model,
-    system: input.lens.playbook,
-    context,
+    system: input.system,
+    context: input.context,
     cwd: input.cwd,
     budget: input.budget,
-    outputSchema: FINDINGS_SCHEMA,
+    outputSchema: input.outputSchema,
     signal: input.signal,
   })) {
     switch (event.type) {
@@ -68,5 +86,52 @@ export async function runReview(input: ReviewInput): Promise<ReviewResult> {
     );
   }
 
-  return { findings: parseFindings(text, input.lens.id), usage, text };
+  return { data: parseJson(text), text, usage };
+}
+
+function parseJson(text: string): unknown {
+  const fenced = text.match(/```(?:json)?\s*([\s\S]*?)```/i);
+  const body = (fenced?.[1] ?? text).trim();
+  try {
+    return JSON.parse(body);
+  } catch {
+    const start = body.indexOf("{");
+    const end = body.lastIndexOf("}");
+    if (start >= 0 && end > start) {
+      try {
+        return JSON.parse(body.slice(start, end + 1));
+      } catch {
+        throw new ProviderRunError("provider answer is not JSON");
+      }
+    }
+    throw new ProviderRunError("provider answer is not JSON");
+  }
+}
+
+/** Runs the one lens and returns validated findings. Text streaming is intentionally flat. */
+export async function runReview(input: ReviewInput): Promise<ReviewResult> {
+  const context = buildReviewPrompt({
+    lens: input.lens,
+    diff: input.patch,
+    rules: input.rules,
+    files: input.files,
+    task: input.task,
+  });
+
+  const result = await runProviderJson({
+    provider: input.provider,
+    system: input.lens.playbook,
+    context,
+    model: input.model,
+    cwd: input.cwd,
+    budget: input.budget,
+    outputSchema: FINDINGS_SCHEMA,
+    signal: input.signal,
+  });
+
+  return {
+    findings: parseFindings(result.text, input.lens.id),
+    usage: result.usage,
+    text: result.text,
+  };
 }

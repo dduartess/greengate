@@ -56,7 +56,7 @@ The harness already protects the base:
 - Bun workspace with `packages/core`, `pipeline`, `providers` and `cli`;
 - provider, diff, evidence, finding and verdict contracts;
 - `.greengate.yml` schema and parser, with the `review-only` template;
-- CLI with `doctor` and `review --dry-run`;
+- CLI with `doctor`, `init`, `review` and `runs`;
 - gates for architecture, documentation, secrets, lint, format, types, tests and build;
 - `pre-commit`, `commit-msg` and `pre-push` hooks;
 - CI with CodeQL, gitleaks, `bun audit` and scorecard.
@@ -76,6 +76,7 @@ bun packages/cli/src/index.ts review --diff changes.patch --provider codex
 - [Harness architecture](docs/architecture/harness.md)
 - [Gates](docs/contributing/gates.md)
 - [Providers](docs/providers.md)
+- [Pipeline](docs/pipeline.md)
 - [Branching and protection](docs/operations/branch-protection.md)
 
 ## Roadmap
