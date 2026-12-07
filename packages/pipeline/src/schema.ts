@@ -33,7 +33,7 @@ export const BotSchema = z
   .object({
     playbook: z.string().min(1),
     provider: z.string().min(1),
-    model: z.string().min(1),
+    model: z.string().min(1).optional(),
     budget: BudgetSchema.optional(),
   })
   .strict();
