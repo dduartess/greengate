@@ -20,15 +20,18 @@ describe("cli", () => {
     expect(json.estimatedTokens).toBeGreaterThan(0);
   });
 
-  test("review without --dry-run fails with instructions", () => {
-    const result = Bun.spawnSync(["bun", cli, "review", "--diff", fixture], {
-      cwd: root,
-      stdout: "pipe",
-      stderr: "pipe",
-    });
+  test("review with the fake provider returns validated findings", () => {
+    const result = Bun.spawnSync(
+      ["bun", cli, "review", "--diff", fixture, "--provider", "fake", "--format", "json"],
+      { cwd: root, stdout: "pipe", stderr: "pipe" },
+    );
 
-    expect(result.exitCode).toBe(1);
-    expect(result.stderr.toString()).toContain("--dry-run");
+    expect(result.exitCode).toBe(0);
+    const json = JSON.parse(result.stdout.toString());
+    expect(json.provider).toBe("fake");
+    expect(json.dryRun).toBe(false);
+    expect(json.findings).toEqual([]);
+    expect(json.usage.costUsd).toBe(0);
   });
 
   test("doctor --json lists providers", () => {

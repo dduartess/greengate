@@ -66,6 +66,7 @@ bun install              # installs and configures the hooks
 bun run verify           # runs every local gate
 bun packages/cli/src/index.ts doctor
 bun packages/cli/src/index.ts review --diff changes.patch --dry-run
+bun packages/cli/src/index.ts review --diff changes.patch --provider codex
 ```
 
 ## Documentation
@@ -74,6 +75,7 @@ bun packages/cli/src/index.ts review --diff changes.patch --dry-run
 - [SPEC-0001: review-only MVP](docs/spec/0001-mvp-review-only.md)
 - [Harness architecture](docs/architecture/harness.md)
 - [Gates](docs/contributing/gates.md)
+- [Providers](docs/providers.md)
 - [Branching and protection](docs/operations/branch-protection.md)
 
 ## Roadmap
