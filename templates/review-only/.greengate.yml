@@ -32,6 +32,12 @@ pipeline:
     type: refute
     bot: refuter
 
+gates:
+  install: bun install --frozen-lockfile
+  test: bun test
+  lint: bun run lint
+  typecheck: bun run typecheck
+
 policy:
   failOn: [critical, important]
   maxFindings: 25

@@ -6,6 +6,7 @@ import {
   type RunBudget,
   type Usage,
 } from "@greengate/core";
+import type { GateSignal } from "./gates";
 import { buildReviewPrompt, type Lens, type PackFile } from "./lens";
 
 export interface ReviewInput {
@@ -18,6 +19,7 @@ export interface ReviewInput {
   rules?: string;
   files?: readonly PackFile[];
   task?: string;
+  signals?: readonly GateSignal[];
   signal?: AbortSignal;
 }
 
@@ -116,6 +118,7 @@ export async function runReview(input: ReviewInput): Promise<ReviewResult> {
     rules: input.rules,
     files: input.files,
     task: input.task,
+    signals: input.signals,
   });
 
   const result = await runProviderJson({

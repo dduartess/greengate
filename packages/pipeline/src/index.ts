@@ -1,5 +1,6 @@
 export * from "./config";
 export * from "./context";
+export * from "./gates";
 export * from "./history";
 export * from "./init";
 export * from "./lens";

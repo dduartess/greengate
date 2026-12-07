@@ -7,12 +7,14 @@ import {
   type GateResult,
   indexDiff,
   type Provider,
+  redactSecrets,
   SEVERITY_WEIGHT,
   type Severity,
   type Usage,
   type VerdictResult,
 } from "@greengate/core";
 import { buildContextPack, type ContextPack } from "./context";
+import { runGates } from "./gates";
 import type { Lens } from "./lens";
 import { refuteFindings } from "./refute";
 import { ProviderRunError, runReview } from "./review";
@@ -129,6 +131,7 @@ function assignIds(findings: readonly Finding[]): Finding[] {
 export async function runPipeline(input: PipelineRunInput): Promise<PipelineRun> {
   const { pipeline } = input;
   const pack = buildContextPack(input.patch, input.cwd, pipeline.context ?? {});
+  const task = input.task ? redactSecrets(input.task) : undefined;
   const lensRuns: LensRun[] = [];
   const inconclusive: string[] = [];
   const fallbackBudget = {
@@ -152,6 +155,7 @@ export async function runPipeline(input: PipelineRunInput): Promise<PipelineRun>
     };
   }
 
+  const gateRun = await runGates(pipeline.gates, input.cwd);
   const panel = pipeline.pipeline.find((phase) => phase.type === "panel");
   const refute = pipeline.pipeline.find((phase) => phase.type === "refute");
   if (!panel) inconclusive.push("pipeline has no panel phase");
@@ -196,7 +200,8 @@ export async function runPipeline(input: PipelineRunInput): Promise<PipelineRun>
               budget,
               rules: rulesText(pack),
               files: pack.files,
-              task: input.task,
+              task,
+              signals: gateRun.signals,
               signal: input.signal,
             });
             return {
@@ -277,7 +282,8 @@ export async function runPipeline(input: PipelineRunInput): Promise<PipelineRun>
           model: bot.model ?? "",
           cwd: input.cwd,
           budget,
-          task: input.task,
+          task,
+          signals: gateRun.signals,
           signal: input.signal,
         });
         findings = refuted.findings;
@@ -326,6 +332,20 @@ export async function runPipeline(input: PipelineRunInput): Promise<PipelineRun>
     inconclusive.push(`budget exceeded: $${usage.costUsd.toFixed(4)} of $${runLimit.toFixed(2)}`);
   }
 
-  const verdict = decideVerdict({ findings, failOn, inconclusiveReasons: inconclusive });
-  return { verdict, findings, lensRuns, usage, pack, evidence, gates: [], inconclusive };
+  const verdict = decideVerdict({
+    findings,
+    failOn,
+    gates: gateRun.gates,
+    inconclusiveReasons: inconclusive,
+  });
+  return {
+    verdict,
+    findings,
+    lensRuns,
+    usage,
+    pack,
+    evidence,
+    gates: gateRun.gates,
+    inconclusive,
+  };
 }

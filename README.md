@@ -20,8 +20,8 @@ A local runner that:
 
 1. uses the **official CLI** already authenticated on your machine (`codex`, `claude`,
    `gemini`, `opencode`) or an API key;
-2. builds a **context pack** with the diff, repository rules and task, instead of resending
-   conversation history;
+2. builds a **context pack** with the diff, repository rules, test signals and task,
+   instead of resending conversation history; credentials are redacted first;
 3. runs a **panel of independent reviewers** and a refuter;
 4. requires **verifiable evidence** for every finding;
 5. computes a **deterministic verdict** from gates and findings.
