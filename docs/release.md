@@ -14,7 +14,7 @@ bun run release:binary
 ```
 
 6. Run the `release` workflow from `main` with version `v0.1.0`. It builds the binary,
-   creates the tag/release and attaches `greengate-linux-x64`.
+   creates the tag/release and attaches the `greengate` binary.
 
 ## Install
 
