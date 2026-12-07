@@ -2,37 +2,25 @@ version: 1
 name: review-only
 
 providers:
-  default: claude
+  default: codex
 
 bots:
   correctness:
     playbook: .greengate/prompts/correctness.md
     provider: codex
-    model: gpt-6.1-terra
-    budget:
-      maxUsd: 0.4
-      maxMinutes: 6
+    budget: { maxUsd: 0.4, maxMinutes: 6 }
   standards:
     playbook: .greengate/prompts/standards.md
-    provider: claude
-    model: claude-sonnet
-    budget:
-      maxUsd: 0.3
-      maxMinutes: 6
+    provider: codex
+    budget: { maxUsd: 0.3, maxMinutes: 6 }
   spec:
     playbook: .greengate/prompts/spec.md
-    provider: gemini
-    model: gemini-pro
-    budget:
-      maxUsd: 0.2
-      maxMinutes: 6
+    provider: codex
+    budget: { maxUsd: 0.2, maxMinutes: 6 }
   refuter:
     playbook: .greengate/prompts/refuter.md
-    provider: opencode
-    model: deepseek-v4.1
-    budget:
-      maxUsd: 0.1
-      maxMinutes: 4
+    provider: codex
+    budget: { maxUsd: 0.1, maxMinutes: 4 }
 
 pipeline:
   - id: review
@@ -43,12 +31,6 @@ pipeline:
   - id: refute
     type: refute
     bot: refuter
-
-gates:
-  install: bun install --frozen-lockfile
-  typecheck: bun run typecheck
-  lint: bun run lint
-  test: bun test
 
 policy:
   failOn: [critical, important]

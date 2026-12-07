@@ -1,0 +1,51 @@
+version: 1
+name: review-strict
+
+providers:
+  default: codex
+
+bots:
+  correctness:
+    playbook: .greengate/prompts/correctness.md
+    provider: codex
+    budget: { maxUsd: 0.4, maxMinutes: 6 }
+  standards:
+    playbook: .greengate/prompts/standards.md
+    provider: codex
+    budget: { maxUsd: 0.3, maxMinutes: 6 }
+  spec:
+    playbook: .greengate/prompts/spec.md
+    provider: codex
+    budget: { maxUsd: 0.2, maxMinutes: 6 }
+  refuter:
+    playbook: .greengate/prompts/refuter.md
+    provider: codex
+    budget: { maxUsd: 0.1, maxMinutes: 4 }
+
+pipeline:
+  - id: review
+    type: panel
+    bots: [correctness, standards, spec]
+    concurrency: 3
+    next: refute
+  - id: refute
+    type: refute
+    bot: refuter
+
+policy:
+  failOn: [critical, important, minor]
+  maxFindings: 50
+  requireEvidence: true
+
+budget:
+  maxUsd: 2.0
+  maxMinutes: 20
+
+context:
+  maxDiffLines: 2000
+  maxFileLines: 800
+  contextLines: 20
+  ignore:
+    - "**/node_modules/**"
+    - "**/dist/**"
+    - "**/*.lock"
