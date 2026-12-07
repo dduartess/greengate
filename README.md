@@ -20,8 +20,8 @@ A local runner that:
 
 1. uses the **official CLI** already authenticated on your machine (`codex`, `claude`,
    `gemini`, `opencode`) or an API key;
-2. builds a **context pack** with the diff, repository rules and task, instead of resending
-   conversation history;
+2. builds a **context pack** with the diff, repository rules, test signals and task,
+   instead of resending conversation history; credentials are redacted first;
 3. runs a **panel of independent reviewers** and a refuter;
 4. requires **verifiable evidence** for every finding;
 5. computes a **deterministic verdict** from gates and findings.
@@ -56,7 +56,8 @@ The harness already protects the base:
 - Bun workspace with `packages/core`, `pipeline`, `providers` and `cli`;
 - provider, diff, evidence, finding and verdict contracts;
 - `.greengate.yml` schema and parser, with the `review-only` template;
-- CLI with `doctor` and `review --dry-run`;
+- CLI with `doctor`, `init`, `review`, `runs`, `--pr` and idempotent `--post`;
+- composite GitHub Action and `review-only`/`review-strict` templates;
 - gates for architecture, documentation, secrets, lint, format, types, tests and build;
 - `pre-commit`, `commit-msg` and `pre-push` hooks;
 - CI with CodeQL, gitleaks, `bun audit` and scorecard.
@@ -66,6 +67,7 @@ bun install              # installs and configures the hooks
 bun run verify           # runs every local gate
 bun packages/cli/src/index.ts doctor
 bun packages/cli/src/index.ts review --diff changes.patch --dry-run
+bun packages/cli/src/index.ts review --diff changes.patch --provider codex
 ```
 
 ## Documentation
@@ -74,6 +76,10 @@ bun packages/cli/src/index.ts review --diff changes.patch --dry-run
 - [SPEC-0001: review-only MVP](docs/spec/0001-mvp-review-only.md)
 - [Harness architecture](docs/architecture/harness.md)
 - [Gates](docs/contributing/gates.md)
+- [Providers](docs/providers.md)
+- [Pipeline](docs/pipeline.md)
+- [GitHub Action](docs/github-action.md)
+- [Release](docs/release.md)
 - [Branching and protection](docs/operations/branch-protection.md)
 
 ## Roadmap
@@ -87,8 +93,22 @@ bun packages/cli/src/index.ts review --diff changes.patch --dry-run
 | v0.2 | fixing confirmed findings (SPEC-0002) |
 | v0.3 | QA with an ephemeral stack and browser (SPEC-0003) |
 
+## Benchmark
+
+Four seeded/clean cases, three lenses plus refuter. Latest Codex run: **100% precision,
+66.7% recall**, both clean cases `GO`. Method, cases and limitations are in
+[benchmark/README.md](benchmark/README.md).
+
+```sh
+bun scripts/benchmark.ts --provider codex --budget 0.5
+```
+
+## License
+
+Apache-2.0. See [LICENSE](LICENSE).
+
 ## Contributing
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md). Natural contributions are provider adapters,
 pipeline templates and benchmark fixtures. Every code change requires documentation in the
-same commit or PR, and the license decision is open in ADR-0001.
+same commit or PR.

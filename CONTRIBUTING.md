@@ -85,5 +85,5 @@ Without the declaration, the gate fails. The rule covers `packages/`, `templates
 
 ## License
 
-The license will be defined before the first release, as ADR-0001 says. Until then, the
-code is public for reading and review, but not for reuse without permission.
+Apache-2.0. See [LICENSE](../LICENSE). By contributing you agree that your contribution
+is licensed under the same terms.
