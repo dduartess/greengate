@@ -26,7 +26,7 @@ describe("fakeProvider", () => {
     expect(events[0]?.type).toBe("usage");
     expect(events[1]?.type).toBe("done");
     if (events[1]?.type === "done") {
-      expect(JSON.parse(events[1].text)).toEqual({ model: "fake-1", ok: true });
+      expect(JSON.parse(events[1].text)).toEqual({ findings: [] });
     }
   });
 });

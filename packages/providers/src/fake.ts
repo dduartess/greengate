@@ -15,11 +15,11 @@ export const fakeProvider: Provider = {
       defaultModel: "fake-1",
     };
   },
-  async *run(request: RunRequest): AsyncIterable<ProviderEvent> {
+  async *run(_request: RunRequest): AsyncIterable<ProviderEvent> {
     yield {
       type: "usage",
       usage: { uncachedInput: 0, cachedInput: 0, cacheCreation: 0, output: 0, costUsd: 0 },
     };
-    yield { type: "done", text: JSON.stringify({ model: request.model, ok: true }) };
+    yield { type: "done", text: JSON.stringify({ findings: [] }) };
   },
 };

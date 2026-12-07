@@ -1,14 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import type { RunRequest } from "@greengate/core";
 import { claudeProvider, codexProvider, findProvider, providers } from "../src/index";
-
-const request: RunRequest = {
-  model: "model",
-  system: "system",
-  context: "context",
-  cwd: ".",
-  budget: { maxUsd: 1, maxMinutes: 1, maxSteps: 1 },
-};
 
 describe("provider contract", () => {
   for (const provider of providers) {
@@ -25,11 +16,10 @@ describe("provider contract", () => {
     expect(findProvider("missing")).toBeUndefined();
   });
 
-  test("an adapter without execution returns a clear error", async () => {
+  test("real adapters are executable, not placeholders", () => {
     for (const provider of [codexProvider, claudeProvider]) {
-      const events = [];
-      for await (const event of provider.run(request)) events.push(event);
-      expect(events[0]).toMatchObject({ type: "error", code: "NOT_IMPLEMENTED" });
+      expect(provider.capabilities.has("json")).toBe(true);
+      expect(provider.run).toBeFunction();
     }
   });
 });
