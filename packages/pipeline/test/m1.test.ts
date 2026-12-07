@@ -3,6 +3,7 @@ import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Provider, ProviderEvent, RunRequest } from "@greengate/core";
+import { parse as parseYaml } from "yaml";
 import {
   buildContextPack,
   CORRECTNESS_PLAYBOOK,
@@ -307,6 +308,26 @@ describe("init", () => {
     expect(second.written).toEqual([]);
     expect(second.skipped).toHaveLength(first.written.length);
     expect(() => parsePipeline(readFileSync(join(repo, ".greengate.yml"), "utf8"))).not.toThrow();
+  });
+});
+
+describe("templates", () => {
+  test("both template pipelines parse", () => {
+    const root = join(import.meta.dir, "../../..");
+    for (const name of ["review-only", "review-strict"]) {
+      const source = readFileSync(join(root, "templates", name, ".greengate.yml"), "utf8");
+      expect(parsePipeline(source).name).toBe(name);
+    }
+  });
+
+  test("the composite action is valid YAML", () => {
+    const root = join(import.meta.dir, "../../..");
+    const action = parseYaml(readFileSync(join(root, "action.yml"), "utf8")) as {
+      runs?: { using?: string };
+      inputs?: Record<string, unknown>;
+    };
+    expect(action.runs?.using).toBe("composite");
+    expect(action.inputs?.post).toBeDefined();
   });
 });
 

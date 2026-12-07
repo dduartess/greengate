@@ -18,6 +18,14 @@ import {
 } from "@greengate/pipeline";
 import { findProvider, providers } from "@greengate/providers";
 import { Command } from "commander";
+import {
+  fetchPullRequest,
+  githubToken,
+  type PullRequest,
+  postReview,
+  type Remote,
+  remoteFromGit,
+} from "../github";
 
 export interface ReviewOptions {
   repo?: string;
@@ -34,6 +42,7 @@ export interface ReviewOptions {
   out?: string;
   task?: string;
   noHistory?: boolean;
+  post?: boolean;
 }
 
 export function collectPatch(options: ReviewOptions, cwd = "."): string {
@@ -108,7 +117,8 @@ export const reviewCommand = new Command("review")
   .option("--diff <file>", "unified patch already available")
   .option("--base <ref>", "base ref")
   .option("--head <ref>", "head ref", "HEAD")
-  .option("--pr <number>", "PR number (arrives in M2)")
+  .option("--pr <number>", "fetches title, body and diff from GitHub")
+  .option("--post", "comments the review on the PR (needs --pr and a token)")
   .option("--dry-run", "assembles the context pack without calling a provider")
   .option("--format <format>", "terminal, markdown or json", "terminal")
   .option("--provider <id>", "forces a provider for every phase")
@@ -118,21 +128,50 @@ export const reviewCommand = new Command("review")
   .option("--task <text>", "task or PR description for the spec lens")
   .option("--no-history", "does not record the run in SQLite")
   .action(async (options: ReviewOptions) => {
-    if (options.pr) {
-      console.error("--pr arrives in M2. Use --diff or --base/--head.");
-      process.exitCode = 1;
-      return;
-    }
     if (!["terminal", "markdown", "json"].includes(options.format ?? "terminal")) {
       console.error("--format accepts terminal, markdown or json.");
       process.exitCode = 1;
       return;
     }
+    if (options.post && !options.pr) {
+      console.error("--post needs --pr.");
+      process.exitCode = 1;
+      return;
+    }
+    if (options.post && options.dryRun) {
+      console.error("--post cannot run with --dry-run.");
+      process.exitCode = 1;
+      return;
+    }
+    if (options.pr && !/^\d+$/.test(options.pr)) {
+      console.error("--pr needs a number.");
+      process.exitCode = 1;
+      return;
+    }
 
     const cwd = resolve(options.repo ?? ".");
+    const token = githubToken();
+    let remote: Remote | undefined;
+    let pull: PullRequest | undefined;
+    if (options.pr) {
+      if (options.post && !token) {
+        console.error("--post needs GITHUB_TOKEN or GH_TOKEN.");
+        process.exitCode = 1;
+        return;
+      }
+      try {
+        remote = remoteFromGit(cwd);
+        pull = await fetchPullRequest(remote, Number(options.pr), token);
+      } catch (error) {
+        console.error(error instanceof Error ? error.message : String(error));
+        process.exitCode = 1;
+        return;
+      }
+    }
+
     let patch: string;
     try {
-      patch = collectPatch(options, cwd);
+      patch = pull ? pull.diff : collectPatch(options, cwd);
     } catch (error) {
       console.error(error instanceof Error ? error.message : String(error));
       process.exitCode = 1;
@@ -216,7 +255,11 @@ export const reviewCommand = new Command("review")
       pipeline = force(options, pipeline);
     }
 
-    const meta = { pipeline: pipeline.name, headSha: headSha(cwd), task: options.task };
+    const meta = {
+      pipeline: pipeline.name,
+      headSha: pull?.headSha ?? headSha(cwd),
+      task: options.task ?? (pull ? `${pull.title}\n\n${pull.body}` : undefined),
+    };
     let run: Awaited<ReturnType<typeof runPipeline>>;
     try {
       run = await runPipeline({
@@ -261,11 +304,32 @@ export const reviewCommand = new Command("review")
       }
     }
 
+    let posted: Awaited<ReturnType<typeof postReview>> | undefined;
+    if (options.post && pull && remote) {
+      try {
+        posted = await postReview(remote, pull, renderMarkdown(run, meta), token);
+      } catch (error) {
+        console.error(`post: ${error instanceof Error ? error.message : String(error)}`);
+        process.exitCode = 1;
+      }
+    }
+
     if (options.format === "json") {
-      console.log(JSON.stringify(reportJson(run, meta, reportPath), null, 2));
+      console.log(
+        JSON.stringify(
+          {
+            ...(reportJson(run, meta, reportPath) as Record<string, unknown>),
+            ...(pull ? { pullRequest: pull.number } : {}),
+            ...(posted ? { posted } : {}),
+          },
+          null,
+          2,
+        ),
+      );
     } else if (options.format === "markdown") {
       console.log(renderMarkdown(run, meta));
     } else {
       console.log(renderTerminal(run, meta, reportPath));
+      if (posted) console.log(`  posted ${posted.action}: ${posted.url}`);
     }
   });

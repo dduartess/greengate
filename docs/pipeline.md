@@ -7,6 +7,8 @@ built-in single-lens pipeline, so `review --diff` still works before `init`.
 greengate init                        # writes .greengate.yml and .greengate/prompts/
 greengate review --base develop       # panel, refuter, evidence, verdict
 greengate review --diff change.patch --provider codex --out report.md
+greengate review --pr 123            # fetches title, body and diff from GitHub
+greengate review --pr 123 --post     # comments once; a rerun edits the same comment
 greengate runs list
 greengate runs show <id>
 greengate runs clean --older-than 30
@@ -41,7 +43,8 @@ greengate runs clean --older-than 30
 - Gates configured in `policy`/`gates` are not executed yet; the verdict uses findings,
   budget, provider failures and the context-pack limit.
 - Test signals (`install`/`test`/`lint`/`typecheck`) are not collected yet.
-- `--pr` and `--post` arrive in M2.
+- `--post` publishes one summary comment; inline comments on commentable lines are not
+  implemented yet.
 - Codex does not report USD cost, so its runs show `cost: n/a` and tokens. Claude
   reports `total_cost_usd`.
 - Budgets are enforced per provider call when the provider reports cost, and rechecked
