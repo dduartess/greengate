@@ -47,7 +47,10 @@ The report is written to `.greengate/runs/action/report.md` in the workspace. Ad
 - The provider CLI is installed from npm and authenticated with the API key in `env`.
   Codex does not report USD cost; the comment shows tokens. Claude reports
   `total_cost_usd`.
+- The action runs the gates declared in `.greengate.yml`; keep install/test/lint/typecheck
+  in that file if you want them to block the verdict.
+- Gates execute commands from the checked-out PR. A PR can edit `.greengate.yml`, so the
+  job token is reachable by that code. If that matters, run reviews only for trusted
+  branches, or split review (read-only token) from posting (separate job and artifact).
 - `NO-GO` does not fail the job yet. Block on the verdict by parsing the JSON output
   in a later step or by waiting for the `--fail-on` flag.
-- The action does not run repository gates or tests; see the limits in
-  [Pipeline](pipeline.md).

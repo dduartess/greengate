@@ -1,5 +1,6 @@
 import type { Finding, FindingStatus, Provider, RunBudget, Usage } from "@greengate/core";
 import type { ContextPack } from "./context";
+import type { GateSignal } from "./gates";
 import { buildContextSections } from "./lens";
 import { ProviderRunError, runProviderJson } from "./review";
 
@@ -87,6 +88,7 @@ export interface RefuteInput {
   cwd: string;
   budget: RunBudget;
   task?: string;
+  signals?: readonly GateSignal[];
   signal?: AbortSignal;
 }
 
@@ -102,6 +104,7 @@ export async function refuteFindings(input: RefuteInput): Promise<RefuteResult> 
       diff: input.pack.diff,
       files: input.pack.files,
       task: input.task,
+      signals: input.signals,
       rules: input.pack.rules.map((rule) => `### ${rule.path}\n\n${rule.content}`).join("\n\n"),
     }),
     `## Findings\n\n\`\`\`json\n${JSON.stringify(

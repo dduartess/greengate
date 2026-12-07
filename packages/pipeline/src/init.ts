@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { PIPELINE_FILE } from "./config";
 import { CORRECTNESS_PLAYBOOK, REFUTER_PLAYBOOK, SPEC_PLAYBOOK, STANDARDS_PLAYBOOK } from "./lens";
@@ -10,7 +10,56 @@ export const PLAYBOOKS: Readonly<Record<string, string>> = {
   refuter: REFUTER_PLAYBOOK,
 };
 
-const DEFAULT_PIPELINE = `version: 1
+/** Gates the repository already declares; no command is invented. */
+export function detectGates(cwd: string): Record<string, string> {
+  const root = resolve(cwd);
+  const packagePath = join(root, "package.json");
+  if (!existsSync(packagePath)) return {};
+
+  let scripts: Record<string, unknown> = {};
+  try {
+    const pkg = JSON.parse(readFileSync(packagePath, "utf8")) as {
+      scripts?: Record<string, unknown>;
+    };
+    scripts = pkg.scripts ?? {};
+  } catch {
+    return {};
+  }
+
+  const manager = existsSync(join(root, "bun.lock"))
+    ? "bun"
+    : existsSync(join(root, "pnpm-lock.yaml"))
+      ? "pnpm"
+      : existsSync(join(root, "yarn.lock"))
+        ? "yarn"
+        : existsSync(join(root, "package-lock.json"))
+          ? "npm"
+          : undefined;
+  if (!manager) return {};
+
+  const gates: Record<string, string> = {
+    install:
+      manager === "bun"
+        ? "bun install --frozen-lockfile"
+        : manager === "pnpm"
+          ? "pnpm install --frozen-lockfile"
+          : manager === "yarn"
+            ? "yarn install --immutable"
+            : "npm ci",
+  };
+  for (const name of ["test", "lint", "typecheck"]) {
+    if (typeof scripts[name] === "string") {
+      gates[name] = manager === "npm" ? `npm run ${name}` : `${manager} run ${name}`;
+    }
+  }
+  return gates;
+}
+
+function defaultPipeline(gates: Record<string, string>): string {
+  const gateEntries = Object.entries(gates)
+    .map(([name, command]) => `  ${name}: ${command}`)
+    .join("\n");
+  return `version: 1
 name: review-only
 
 providers:
@@ -43,7 +92,7 @@ pipeline:
   - id: refute
     type: refute
     bot: refuter
-
+${gateEntries ? `\ngates:\n${gateEntries}\n` : ""}
 policy:
   failOn: [critical, important]
   maxFindings: 25
@@ -61,6 +110,7 @@ context:
     - "**/dist/**"
     - "**/*.lock"
 `;
+}
 
 export interface InitResult {
   written: string[];
@@ -73,7 +123,7 @@ export function initProject(cwd: string): InitResult {
   const written: string[] = [];
   const skipped: string[] = [];
   const files: [string, string][] = [
-    [PIPELINE_FILE, DEFAULT_PIPELINE],
+    [PIPELINE_FILE, defaultPipeline(detectGates(root))],
     ...Object.entries(PLAYBOOKS).map(([name, text]): [string, string] => [
       join(".greengate", "prompts", `${name}.md`),
       text,

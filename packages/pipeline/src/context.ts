@@ -1,6 +1,6 @@
 import { existsSync, lstatSync, readFileSync, statSync } from "node:fs";
 import { extname, resolve, sep } from "node:path";
-import { indexDiff } from "@greengate/core";
+import { indexDiff, redactSecrets } from "@greengate/core";
 import type { PackFile } from "./lens";
 
 export type FileStatus = "added" | "modified" | "deleted" | "renamed";
@@ -127,8 +127,8 @@ function readRule(cwd: string, path: string): PackRule | undefined {
       path,
       content:
         content.length > MAX_RULE_BYTES
-          ? `${content.slice(0, MAX_RULE_BYTES)}\n[truncated]`
-          : content,
+          ? `${redactSecrets(content.slice(0, MAX_RULE_BYTES))}\n[truncated]`
+          : redactSecrets(content),
     };
   } catch {
     return undefined;
@@ -145,12 +145,13 @@ export function buildContextPack(
   options: ContextOptions = {},
 ): ContextPack {
   const root = resolve(cwd);
-  const diffLines = patch.split("\n").length;
+  const diff = redactSecrets(patch);
+  const diffLines = diff.split("\n").length;
   const maxDiffLines = options.maxDiffLines ?? 2000;
   const maxFileLines = options.maxFileLines ?? 800;
   const ignore = [...DEFAULT_IGNORE, ...(options.ignore ?? [])];
-  const touched = [...indexDiff(patch).files.keys()];
-  const fileStatus = statuses(patch);
+  const touched = [...indexDiff(diff).files.keys()];
+  const fileStatus = statuses(diff);
   const files: PackFile[] = [];
   const ignored: string[] = [];
 
@@ -187,7 +188,7 @@ export function buildContextPack(
       continue;
     }
 
-    files.push({ path, content, truncated });
+    files.push({ path, content: redactSecrets(content), truncated });
   }
 
   const rules = RULE_FILES.map((path) => readRule(root, path)).filter(
@@ -195,11 +196,11 @@ export function buildContextPack(
   );
 
   const pack: ContextPack = {
-    diff: patch,
+    diff,
     files,
     rules,
     ignored,
-    stats: { files: touched.length, diffLines, chars: patch.length },
+    stats: { files: touched.length, diffLines, chars: diff.length },
   };
 
   if (diffLines > maxDiffLines) {

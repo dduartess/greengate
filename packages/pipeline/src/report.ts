@@ -39,6 +39,11 @@ export function renderTerminal(run: PipelineRun, meta: ReportMeta, reportPath?: 
     } discarded, ${run.evidence.trimmed} trimmed`,
     `  cost: ${money(run.usage)} · tokens: ${tokens(run.usage)}`,
   );
+  if (run.gates.length > 0) {
+    const failed = run.gates.filter((gate) => !gate.ok);
+    lines.push(`  gates: ${run.gates.length - failed.length} passed, ${failed.length} failed`);
+    for (const gate of failed) lines.push(`    ${gate.name}: ${gate.detail ?? "failed"}`);
+  }
 
   for (const lens of run.lensRuns) {
     lines.push(
@@ -73,6 +78,14 @@ export function renderMarkdown(run: PipelineRun, meta: ReportMeta): string {
   }
   if (run.inconclusive.length > 0) {
     lines.push("## Inconclusive", "", ...run.inconclusive.map((reason) => `- ${reason}`), "");
+  }
+
+  if (run.gates.length > 0) {
+    lines.push("## Gates", "", "| gate | result | detail |", "| --- | --- | --- |");
+    for (const gate of run.gates) {
+      lines.push(`| ${gate.name} | ${gate.ok ? "pass" : "fail"} | ${gate.detail ?? ""} |`);
+    }
+    lines.push("");
   }
 
   lines.push(

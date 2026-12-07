@@ -3,11 +3,13 @@ import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Provider, ProviderEvent, RunRequest } from "@greengate/core";
+import { redactSecrets } from "@greengate/core";
 import { parse as parseYaml } from "yaml";
 import {
   buildContextPack,
   CORRECTNESS_PLAYBOOK,
   cleanRuns,
+  detectGates,
   getRun,
   initProject,
   listRuns,
@@ -15,6 +17,7 @@ import {
   parseRefutations,
   REFUTER_PLAYBOOK,
   renderMarkdown,
+  runGates,
   runPipeline,
   saveRun,
 } from "../src";
@@ -163,6 +166,65 @@ describe("context pack", () => {
     const pack = buildContextPack(PATCH, tmpdir(), { maxDiffLines: 2 });
     expect(pack.limitExceeded).toContain("limit is 2");
   });
+
+  test("redacts credentials in the diff and in touched files", () => {
+    const repo = mkdtempSync(join(tmpdir(), "greengate-redact-"));
+    mkdirSync(join(repo, "src"));
+    writeFileSync(join(repo, "src/example.ts"), "API_KEY=supersecret123\n");
+    const patch = `diff --git a/src/example.ts b/src/example.ts
+--- a/src/example.ts
++++ b/src/example.ts
+@@ -1 +1,2 @@
+ API_KEY=supersecret123
++const token = "${["sk-", "abcdefghijklmnopqrstuvwx"].join("")}";
+`;
+    const pack = buildContextPack(patch, repo);
+    expect(pack.diff).not.toContain("supersecret123");
+    expect(pack.diff).not.toContain(["sk-", "abcdefghijklmnopqrstuvwx"].join(""));
+    expect(pack.files[0]?.content).not.toContain("supersecret123");
+    expect(redactSecrets("API_KEY=supersecret123")).toContain("[REDACTED]");
+  });
+});
+
+describe("gates", () => {
+  test("records pass, failure and timeout", async () => {
+    const result = await runGates(
+      { ok: "echo hello", bad: "exit 3", slow: "sleep 5" },
+      tmpdir(),
+      150,
+    );
+    expect(result.gates.map((gate) => gate.ok)).toEqual([true, false, false]);
+    expect(result.signals[0]?.output).toContain("hello");
+    expect(result.gates[2]?.detail).toContain("timed out");
+  });
+
+  test("a failed gate returns NO-GO without findings", async () => {
+    const run = await runPipeline({
+      ...input(),
+      pipeline: { ...parsePipeline(YAML), gates: { tests: "exit 2" } },
+      providerFor: () => provider({ findings: false }),
+    });
+    expect(run.verdict.verdict).toBe("NO-GO");
+    expect(run.verdict.reasons.join(" ")).toContain("gate tests failed");
+  });
+
+  test("gate output reaches the lens prompt", async () => {
+    let context = "";
+    const capturing: Provider = {
+      ...provider({ findings: false }),
+      async *run(request: RunRequest): AsyncIterable<ProviderEvent> {
+        context = request.context;
+        yield* provider({ findings: false }).run(request);
+      },
+    };
+    await runPipeline({
+      ...input(),
+      pipeline: { ...parsePipeline(YAML), gates: { tests: "echo hello-signal" } },
+      providerFor: () => capturing,
+    });
+    expect(context).toContain("## Test signals");
+    expect(context).toContain("hello-signal");
+  });
 });
 
 describe("refutation parser", () => {
@@ -308,6 +370,25 @@ describe("init", () => {
     expect(second.written).toEqual([]);
     expect(second.skipped).toHaveLength(first.written.length);
     expect(() => parsePipeline(readFileSync(join(repo, ".greengate.yml"), "utf8"))).not.toThrow();
+  });
+
+  test("detects package scripts as gates", () => {
+    const repo = mkdtempSync(join(tmpdir(), "greengate-init-"));
+    writeFileSync(
+      join(repo, "package.json"),
+      JSON.stringify({ scripts: { test: "bun test", lint: "biome lint ." } }),
+    );
+    writeFileSync(join(repo, "bun.lock"), "");
+    expect(detectGates(repo)).toEqual({
+      install: "bun install --frozen-lockfile",
+      test: "bun run test",
+      lint: "bun run lint",
+    });
+
+    initProject(repo);
+    const pipeline = parsePipeline(readFileSync(join(repo, ".greengate.yml"), "utf8"));
+    expect(pipeline.gates?.install).toBe("bun install --frozen-lockfile");
+    expect(pipeline.gates?.test).toBe("bun run test");
   });
 });
 
