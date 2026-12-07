@@ -1,0 +1,6 @@
+{
+  "name": "race-counter",
+  "expected": [
+    { "file": "src/counter.ts", "pattern": "race|concurren|lost update|overwrit|atomic" }
+  ]
+}

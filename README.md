@@ -79,6 +79,7 @@ bun packages/cli/src/index.ts review --diff changes.patch --provider codex
 - [Providers](docs/providers.md)
 - [Pipeline](docs/pipeline.md)
 - [GitHub Action](docs/github-action.md)
+- [Release](docs/release.md)
 - [Branching and protection](docs/operations/branch-protection.md)
 
 ## Roadmap
@@ -92,8 +93,22 @@ bun packages/cli/src/index.ts review --diff changes.patch --provider codex
 | v0.2 | fixing confirmed findings (SPEC-0002) |
 | v0.3 | QA with an ephemeral stack and browser (SPEC-0003) |
 
+## Benchmark
+
+Four seeded/clean cases, three lenses plus refuter. Latest Codex run: **100% precision,
+66.7% recall**, both clean cases `GO`. Method, cases and limitations are in
+[benchmark/README.md](benchmark/README.md).
+
+```sh
+bun scripts/benchmark.ts --provider codex --budget 0.5
+```
+
+## License
+
+Apache-2.0. See [LICENSE](LICENSE).
+
 ## Contributing
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md). Natural contributions are provider adapters,
 pipeline templates and benchmark fixtures. Every code change requires documentation in the
-same commit or PR, and the license decision is open in ADR-0001.
+same commit or PR.

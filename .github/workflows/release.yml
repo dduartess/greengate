@@ -47,6 +47,14 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+
+      - name: Build binary
+        run: |
+          bun install --frozen-lockfile
+          bun run release:binary
+          ./dist/greengate --version
+
       - name: Create release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -57,4 +65,5 @@ jobs:
             exit 1
           fi
 
-          gh release create "$VERSION" --target main --title "$VERSION" --generate-notes
+          gh release create "$VERSION" --target main --title "$VERSION" --generate-notes \
+            "dist/greengate#greengate-linux-x64"

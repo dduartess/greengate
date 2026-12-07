@@ -1,0 +1,11 @@
+diff --git a/src/user.ts b/src/user.ts
+--- a/src/user.ts
++++ b/src/user.ts
+@@ -1,5 +1,8 @@
++import { db } from "./db";
++
+ export function displayName(user?: { id?: string; name?: string }) {
+-  return user.name ?? "anon";
++  const first = db.find(user.id);
++  return first.name;
+ }

@@ -1,6 +1,6 @@
 # ADR-0001: Local-first, user subscription and official CLI under the hood
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-03
 - **Deciders:** GreenGate maintainers
 - **Supersedes:** nothing
@@ -155,9 +155,14 @@ runner with phases and artifacts; the main interface is the report, not the chat
 
 ## Future decisions
 
-- Final name and license.
 - Support for a fix loop and QA with an ephemeral stack (SPEC-0002 and SPEC-0003).
 - Memory and learning per repository.
 - Self-hosted runner for subscription-based automation.
 - Native Windows support.
 - Marketplace of templates and bots.
+
+## License decision
+
+**Apache-2.0** (2026-12-07). It keeps the tool permissive for companies and includes an
+explicit patent grant, which matters for a developer tool that integrates with provider
+CLIs. `LICENSE` holds the full text and every `package.json` declares the SPDX id.
