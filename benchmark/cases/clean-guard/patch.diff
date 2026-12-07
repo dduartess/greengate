@@ -1,0 +1,9 @@
+diff --git a/src/name.ts b/src/name.ts
+--- a/src/name.ts
++++ b/src/name.ts
+@@ -1,3 +1,3 @@
+-export function name(user: { name?: string }) {
+-  return user.name;
++export function name(user?: { name?: string }) {
++  return user?.name ?? "anon";
+ }

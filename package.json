@@ -1,6 +1,7 @@
 {
   "name": "greengate",
-  "version": "0.0.0",
+  "version": "0.1.0",
+  "license": "Apache-2.0",
   "private": true,
   "type": "module",
   "packageManager": "bun@1.4.3",
@@ -15,6 +16,8 @@
     "typecheck": "tsc --noEmit",
     "test": "bun test",
     "test:coverage": "bun test --coverage",
+    "benchmark": "bun scripts/benchmark.ts",
+    "release:binary": "bun build --compile packages/cli/src/index.ts --outfile dist/greengate",
     "build": "bun run --filter '*' build",
     "docs:check": "bun scripts/check-docs.ts",
     "secrets:check": "bun scripts/check-secrets.ts",

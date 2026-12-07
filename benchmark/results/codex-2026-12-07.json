@@ -1,0 +1,46 @@
+{
+  "provider": "codex",
+  "model": "provider default",
+  "cases": [
+    {
+      "name": "clean-guard",
+      "verdict": "GO",
+      "findings": 0,
+      "truePositives": 0,
+      "falsePositives": 0,
+      "falseNegatives": 0,
+      "durationMs": 3922
+    },
+    {
+      "name": "clean-version",
+      "verdict": "GO",
+      "findings": 0,
+      "truePositives": 0,
+      "falsePositives": 0,
+      "falseNegatives": 0,
+      "durationMs": 3703
+    },
+    {
+      "name": "null-user",
+      "verdict": "NO-GO",
+      "findings": 1,
+      "truePositives": 1,
+      "falsePositives": 0,
+      "falseNegatives": 1,
+      "durationMs": 16065
+    },
+    {
+      "name": "race-counter",
+      "verdict": "NO-GO",
+      "findings": 1,
+      "truePositives": 1,
+      "falsePositives": 0,
+      "falseNegatives": 0,
+      "durationMs": 12595
+    }
+  ],
+  "precision": 1,
+  "recall": 0.6666666666666666,
+  "costUsd": 0,
+  "measuredAt": "2026-12-07T22:55:52.336Z"
+}

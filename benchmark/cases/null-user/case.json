@@ -1,0 +1,7 @@
+{
+  "name": "null-user",
+  "expected": [
+    { "file": "src/user.ts", "pattern": "undefined|name-only|database lookup" },
+    { "file": "src/user.ts", "pattern": "fallback|anon" }
+  ]
+}
